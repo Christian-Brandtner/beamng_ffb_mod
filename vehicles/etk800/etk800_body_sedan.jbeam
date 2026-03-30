@@ -83,8 +83,9 @@
         ["hood", 0.0, -0.80, 1.18, 65, "f6r","f6l","f5r","f5l","p1r","p1l", {"beamDeform":5001000,"beamStrength":"FLT_MAX"}],
     ],
     "controller": [
-        ["fileName"],
-        ["vehicleController", {}],
+    ["fileName"],
+    ["vehicleController", {}],
+    ["beamng_ffb", {}],
     ],
     "flexbodies": [
         ["mesh", "[group]:", "nonFlexMaterials"],
