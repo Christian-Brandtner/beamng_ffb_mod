@@ -1,0 +1,1 @@
+An attempt I'm giving at controlling force feedback for racing sim wheels in BeamNG.drive
