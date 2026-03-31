@@ -15,21 +15,37 @@ local CFG = {
 
 local ffbHoldActive = false
 
-local function ffb_process(rawForce)
-    local speed = (electrics.values.airspeed or 0) * 3.6
-    local speedFactor = math.max(0, math.min(speed - 3, 1))
-    return math.tanh(rawForce * CFG.rackGain * speedFactor * CFG.tanhScale)
+local function getSpeedAssistCoef(speedKph)
+    if speedKph < 0.8 then
+        return 0.30                                     -- parked
+    elseif speedKph < 8 then
+        return lerp(0.30, 0.15, (speedKph - 0.8) / 7.2) -- drops to easy
+    elseif speedKph < 112 then
+        return lerp(0.15, 0.35, (speedKph - 8) / 104)   -- slow climb to 70mph
+    elseif speedKph < 137 then
+        return lerp(0.35, 0.60, (speedKph - 112) / 25)  -- 70-85mph
+    elseif speedKph < 177 then
+        return lerp(0.60, 1.00, (speedKph - 137) / 40)  -- 85-110mph
+    else
+        return 1.00                                     -- full force
+    end
 end
 
-M.enableFFB                                 = true                -- will skip the actual FFB requests to the connected hardware
+local function ffb_process(rawForce)
+    local speedKph = (electrics.values.airspeed or 0) * 3.6
+    local assistCoef = getSpeedAssistCoef(speedKph)
+    return math.tanh(rawForce * CFG.rackGain * assistCoef * CFG.tanhScale)
+end
+
+M.enableFFB                                 = true                      -- will skip the actual FFB requests to the connected hardware
 M.enableVibration                           = false
-M.enableFFBflood                            = false               -- will skip the timing checks and run at 2KHz no matter what. intended only for debugging and testing purposes, as this will flood the drivers and cripple pretty much all steering wheels
-M.wheelFFBForceCoef                         = 200                 -- regular force coef (at speed)
-M.wheelFFBForceCoefLowSpeed                 = M.wheelFFBForceCoef*0.1 -- force coef used at parking speeds
+M.enableFFBflood                            = false                     -- will skip the timing checks and run at 2KHz no matter what. intended only for debugging and testing purposes, as this will flood the drivers and cripple pretty much all steering wheels
+M.wheelFFBForceCoef                         = 200                       -- regular force coef (at speed)
+M.wheelFFBForceCoefLowSpeed                 = M.wheelFFBForceCoef * 0.1 -- force coef used at parking speeds
 M.wheelFFBForceCoefCurrent                  = M
-    .wheelFFBForceCoefLowSpeed                                    -- updated over time depending on speed (start at parking speed) and AI driver
+    .wheelFFBForceCoefLowSpeed                                          -- updated over time depending on speed (start at parking speed) and AI driver
 M.wheelPowerSteeringCoef                    = 1
-M.wheelFFBForceLimit                        = FFmax               -- The FFB steady force limit (in a scale from 0 to FFmax)
+M.wheelFFBForceLimit                        = FFmax                     -- The FFB steady force limit (in a scale from 0 to FFmax)
 local wheelFFBSmoothing, wheelFFBSmoothing2 = 50, 50000
 local wheelFFBSmoothing2automatic           = true
 M.GforceCoef                                = 0
@@ -234,7 +250,7 @@ local function FFBcalc(wheelDispl, wheelPos)
 
             -- progressively apply softlock during the last few degrees of steering lock
             softlockThreshold = softlockThreshold or
-            0.5 * clamp(softlockDegrees / v.data.input.steeringWheelLock, 1e-10, 1)
+                0.5 * clamp(softlockDegrees / v.data.input.steeringWheelLock, 1e-10, 1)
             local absWheelPos = abs(wheelPos)
             local lockForce = clamp(1 + (absWheelPos - 1) / softlockThreshold, -1, 1)
             if lockForce >= 0 then
@@ -286,6 +302,8 @@ local jerkMinY = 20 -- forward jerk
 local jerkMinZ = 15 -- vertical jerk
 
 local smoothVelocity = vec3()
+
+
 
 local function vibrationUpdate(dt)
     local now = clockhp() -- important, this must be wall clock time, not sim time (gamepad drivers don't care about sim time)
@@ -417,12 +435,6 @@ end
 local function updateGFX(dt) -- dt in seconds
     local invPhysSteps = physicsDt / dt
     ffbHoldActive = input.state.clutch and input.state.clutch.val > 0.5 or false
-
-    for k, v in pairs(input.state) do
-        if v.val and v.val > 0.5 then
-            print("input active: " .. k)
-        end
-    end
 
     if virtualWheelEnabled then
         electrics.values.steering_input = virtualWheelAngleFun()
