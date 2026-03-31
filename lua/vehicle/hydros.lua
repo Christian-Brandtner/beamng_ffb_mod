@@ -434,7 +434,7 @@ end
 
 local function updateGFX(dt) -- dt in seconds
     local invPhysSteps = physicsDt / dt
-    ffbHoldActive = input.state.clutch and input.state.clutch.val > 0.5 or false
+    -- ffbHoldActive = input.state.clutch and input.state.clutch.val > 0.5 or false
 
     if virtualWheelEnabled then
         electrics.values.steering_input = virtualWheelAngleFun()
