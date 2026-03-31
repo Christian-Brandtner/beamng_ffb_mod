@@ -2,7 +2,7 @@
 "etk800_body_wagon": {
     "information":{
         "authors":"BeamNG",
-        "name":"Wagon Unibody",
+        "name":"Wagon Unibody Custom FFB",
         "value":13000,
     },
     "slotType" : "etk800_body",
