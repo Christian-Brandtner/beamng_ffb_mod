@@ -1,54 +1,53 @@
 {
-"etk800_body_sedan": {
+"etk800_body_wagon": {
     "information":{
         "authors":"BeamNG",
-        "name":"Sedan Unibody",
-        "value":11000,
+        "name":"Wagon Unibody",
+        "value":13000,
     },
     "slotType" : "etk800_body",
-    "scaledragCoef":1,
+    "scaledragCoef":1.02,
     "slots": [
         ["type", "default", "description"],
-        ["etk800_dash","etk800_dash", "Interior", {"coreSlot":true}],
+        ["etk800_dash_wagon","etk800_dash_wagon", "Interior", {"coreSlot":true}],
         ["etk800_seat_FL","etk800_seat_FL", "Driver Seat"],
         ["etk800_seat_FR","etk800_seat_FR", "Passenger Seat"],
         ["etk800_seats_R","etk800_seats_R", "Rear Seats"],
         ["linelock", "", "Brake Line Lock"],
         //glass
         ["etk800_windshield","etk800_windshield", "Windshield"],
-        ["etk800_quarterglass_R","etk800_quarterglass_R", "Right Quarter Glass"],
-        ["etk800_quarterglass_L","etk800_quarterglass_L", "Left Quarter Glass"],
-        ["etk800_backlight","etk800_backlight", "Backlight"],
+        ["etk800_quarterglass_R_wagon","etk800_quarterglass_R_wagon", "Right Quarter Glass"],
+        ["etk800_quarterglass_L_wagon","etk800_quarterglass_L_wagon", "Left Quarter Glass"],
         //bodywork
         ["etk800_bumperbar_F","etk800_bumperbar_F", "Front Bumper Support"],
         ["etk800_fender_R","etk800_fender_R", "Front Right Fender"],
         ["etk800_fender_L","etk800_fender_L", "Front Left Fender"],
-        ["etk800_quarterpanels","etk800_quarterpanels", "Quarter Panels", {"coreSlot":true}],
+        ["etk800_quarterpanels_wagon","etk800_quarterpanels_wagon", "Quarter Panels", {"coreSlot":true}],
         ["etk800_headlight_R","etk800_headlight_R", "Right Headlight"],
         ["etk800_headlight_L","etk800_headlight_L", "Left Headlight"],
         ["etk800_taillight_R","etk800_taillight_R", "Right Taillight"],
         ["etk800_taillight_L","etk800_taillight_L", "Left Taillight"],
         ["etk800_door_FR","etk800_door_FR", "Front Right Door"],
         ["etk800_door_FL","etk800_door_FL", "Front Left Door"],
-        ["etk800_door_RR","etk800_door_RR", "Rear Right Door"],
-        ["etk800_door_RL","etk800_door_RL", "Rear Left Door"],
+        ["etk800_door_RR_wagon","etk800_door_RR_wagon", "Rear Right Door"],
+        ["etk800_door_RL_wagon","etk800_door_RL_wagon", "Rear Left Door"],
         ["etk800_hood","etk800_hood", "Hood"],
-        ["etk800_trunk","etk800_trunk", "Trunk"],
+        ["etk800_tailgate","etk800_tailgate", "Tailgate"],
         ["etk800_bumper_F","etk800_bumper_F", "Front Bumper"],
         ["etk800_bumper_R","etk800_bumper_R", "Rear Bumper"],
-        ["etk800_roof","etk800_roof", "Roof Panel", {"coreSlot":true}],
+        ["etk800_roof_wagon","etk800_roof_wagon_sun", "Roof Panel", {"coreSlot":true}],
         ["etk800_lightbar","", "Light Bar"],
         ["etk800_strutbrace_F","etk800_strutbrace_F", "Front Strut Brace"],
         ["etk800_innerfenders","etk800_innerfenders", "Front Inner Fenders"],
         ["etk800_rollcage","", "Roll Cage"],
-        ["etk800_sedan_trunk_load","", "Trunk Load"],
+        ["etk800_trunk_load","", "Trunk Load"],
         //engine
         ["etk800_fueltank","etk800_fueltank", "Fuel Tank"],
         //electronics
         ["etk_DSE","etk_DSE", "Driving & Safety Electronics"],
         //
         ["etk800_towhitch","", "Tow Hitch", {"nodeOffset":{"x":0.0, "y":-0.30, "z":-0.16}}],
-        ["etk800_sedan_roof_accessory","", "Roof Accessory"],
+        ["etk800_roof_accessory","", "Roof Accessory"],
         //running gear
         ["etk_engine","etk_engine_i6_3.0", "Engine", {"nodeOffset":""}],
         ["etk800_radiator","etk800_radiator", "Radiator"],
@@ -90,12 +89,9 @@
     "flexbodies": [
         ["mesh", "[group]:", "nonFlexMaterials"],
         //body
-        ["etk800_body_sedan", ["etk800_body"]],
+        ["etk800_body", ["etk800_body"]],
         ["etk800_radsupport", ["etk800_body"]],
         ["etk800_heatshield", ["etk800_body"]],
-        {"deformGroup":"backlight_break", "deformMaterialBase":"etk800_lights", "deformMaterialDamaged":"etk800_lights_dmg"},
-        ["etk800_chmsl_sedan", ["etk800_body"]],
-        {"deformGroup":""},
     ],
     "sounds": {
         "cabinFilterCoef": 0.12
@@ -121,8 +117,10 @@
         ["fi1r", "f1r", true, true, 0.0, 800100, "FLT_MAX", "FLT_MAX"],
         ["fi2l", "f2l", true, true, 0.0, 800100, "FLT_MAX", "FLT_MAX"],
         ["fi2r", "f2r", true, true, 0.0, 800100, "FLT_MAX", "FLT_MAX"],
-        ["fi3l", "f3l", true, true, 0.0, 800100, "FLT_MAX", "FLT_MAX"],
-        ["fi3r", "f3r", true, true, 0.0, 800100, "FLT_MAX", "FLT_MAX"],
+        ["fi3l", "f3l", true, true, 0.0, 1800100, "FLT_MAX", "FLT_MAX"],
+        ["fi3r", "f3r", true, true, 0.0, 1800100, "FLT_MAX", "FLT_MAX"],
+        ["r1l", "trunkWell_L", true, true, 0.0, 1501000, "FLT_MAX", "FLT_MAX"],
+        ["r1r", "trunkWell_R", true, true, 0.0, 1501000, "FLT_MAX", "FLT_MAX"],
     ],
     "rails": {
         //floor collision nodes
@@ -134,7 +132,9 @@
 
         "f3l":{"links:":["f3l", "f8l"], "broken:":[], "looped":false, "capped":true},
         "f3r":{"links:":["f3r", "f8r"], "broken:":[], "looped":false, "capped":true},
-    },
+        "trunkWell_R":{"links:":["r1rr","r1"], "broken:":[], "looped":false, "capped":true},
+        "trunkWell_L":{"links:":["r1ll","r1"], "broken:":[], "looped":false, "capped":true},
+        },
     "nodes": [
          ["id", "posX", "posY", "posZ"],
          {"frictionCoef":0.5},
@@ -231,13 +231,13 @@
          //rad support
          {"selfCollision":true},
          {"nodeWeight":2.5},
-         ["f15rr", -0.75, -1.74, 0.81],
+         ["f15rr", -0.75, -1.74, 0.82],
          {"engineGroup":"radiator"},
-         ["f15r", -0.40, -1.93, 0.81, {"group":["etk800_body","etk_radiator","etk800_strutbar"]}],
+         ["f15r", -0.40, -1.93, 0.82, {"group":["etk800_body","etk_radiator","etk800_strutbar"]}],
          ["f15", 0.0, -1.95, 0.835, {"group":["etk800_body","etk_radiator","etk800_strutbar"]}],
-         ["f15l", 0.40, -1.93, 0.81, {"group":["etk800_body","etk_radiator","etk800_strutbar"]}],
+         ["f15l", 0.40, -1.93, 0.82, {"group":["etk800_body","etk_radiator","etk800_strutbar"]}],
          {"engineGroup":""},
-         ["f15ll", 0.75, -1.74, 0.81],
+         ["f15ll", 0.75, -1.74, 0.82],
 
          //rad support bottom
          {"nodeWeight":2.0},
@@ -257,9 +257,11 @@
          //rear frame
          {"nodeWeight":7.1},
          {"group":"etk800_body"},
+         ["r1r", -0.50, 1.368, 0.54,{"selfCollision":false,"nodeWeight":0.3}],//trunk colision helper node
          ["r1rr", -0.61, 1.36, 0.54, {"group":["etk800_body","etk800_shock_R",]}],
-         ["r1", 0.0, 1.41, 0.54, {"group":["etk800_body",]}]
+         ["r1", 0.0, 1.41, 0.54, {"group":["etk800_body",]}], //overwritten by stripped interior
          ["r1ll", 0.61, 1.36, 0.54, {"group":["etk800_body","etk800_shock_R",]}],
+         ["r1l", 0.50, 1.368, 0.54,{"selfCollision":false,"nodeWeight":0.3}],//trunk colision helper node
 
          {"nodeWeight":4.7},
          ["r2rr", -0.56, 1.68, 0.3, {"group":["etk800_body","etk800_spring_R"]}],
@@ -268,7 +270,7 @@
          {"group":["etk800_body",]},
          {"chemEnergy":200,"burnRate":0.5,"flashPoint":400,"specHeat":0.8,"smokePoint":150,"selfIgnitionCoef":false},
          ["r3rr", -0.55, 1.97, 0.35,],
-         ["r3", 0.0, 1.97, 0.29, {"nodeWeight":15}],
+         ["r3", 0.0, 1.97, 0.29, {"nodeWeight":20}],//overwritten by stripped interior
          ["r3ll", 0.55, 1.97, 0.35],
          {"chemEnergy":false,"burnRate":false,"flashPoint":false,"specHeat":false,"smokePoint":false,"selfIgnitionCoef":false},
 
@@ -278,11 +280,11 @@
          ["r4ll", 0.65, 2.18, 0.54],
          {"group":["etk800_body",]},
          ["r5rr", -0.55, 1.68, 0.54],
-         ["r5", 0.0, 1.68, 0.54],
+         ["r5", 0.0, 1.68, 0.54],//overwritten by stripped interior
          ["r5ll", 0.55, 1.68, 0.54],
          {"group":"etk800_body"},
          ["r6rr", -0.55, 1.97, 0.54],
-         ["r6", 0.0, 2.00, 0.54],
+         ["r6", 0.0, 2.00, 0.54],//overwritten by stripped interior
          ["r6ll", 0.55, 1.97, 0.54],
          ["r7rr", -0.36, 2.28, 0.58],
          ["r7", 0.0, 2.31, 0.58],
@@ -295,16 +297,16 @@
 
          //--BODYWORK--
          //quarter panel
-         {"nodeWeight":1.75},
+         {"nodeWeight":1.5},
          {"group":"etk800_body"},
          ["q1r", -0.82, 1.15, 0.91],
          ["q1l", 0.82, 1.15, 0.91],
-         ["q2r", -0.81, 1.5, 0.93],
-         ["q2l", 0.81, 1.5, 0.93],
-         ["q3r", -0.77, 1.8, 0.95],
-         ["q3l", 0.77, 1.8, 0.95],
-         ["q4r", -0.65, 2.13, 0.98],
-         ["q4l", 0.65, 2.13, 0.98],
+         ["q2r", -0.82, 1.53, 0.92],
+         ["q2l", 0.82, 1.53, 0.92],
+         ["q3r", -0.78, 1.83, 0.93],
+         ["q3l", 0.78, 1.83, 0.93],
+         ["q4r", -0.68, 2.13, 0.94],
+         ["q4l", 0.68, 2.13, 0.94],
          ["q5r", -0.87, 1.00, 0.62],
          ["q5l", 0.87, 1.00, 0.62],
          ["q6r", -0.92, 1.21, 0.67],
@@ -316,13 +318,10 @@
          ["q9r", -0.815, 1.91, 0.74],
          ["q9l", 0.815, 1.91, 0.74],
 
-         //trunk base
-         {"nodeWeight":1.9},
-         ["tb1r", -0.67, 1.75, 1.03],
-         ["tb1", 0.0, 1.887, 1.02],
-         ["tb1l", 0.67, 1.75, 1.03],
-
-         ["tb2", 0.0, 1.36, 0.98],
+         //rigidifier/interior collision
+         {"nodeWeight":2.0},
+         ["q10r", -0.63, 1.5, 0.87],
+         ["q10l", 0.63, 1.5, 0.87],
 
          //roof
          //weight added by glass
@@ -331,23 +330,31 @@
          ["rf1", 0, -0.15, 1.35, {"nodeWeight":1.5,"group":["etk800_body","etk800_windshield","etk800_roof"]}],
          ["rf1l", 0.595, -0.03, 1.32, {"group":["etk800_body","etk800_windshield","etk800_roof"]}],
 
-         //redefined by sunroof
+
          ["rf2r", -0.56, 0.435, 1.36, {"group":["etk800_body","etk800_roof"]}],
          ["rf2", 0, 0.40, 1.39, {"nodeWeight":1.5,"group":["etk800_body","etk800_roof"]}],
          ["rf2l", 0.56, 0.435, 1.36, {"group":["etk800_body","etk800_roof"]}],
 
-         ["rf3r", -0.555, 0.85, 1.335, {"group":["etk800_body","etk800_roof"]}],
-         ["rf3", 0, 0.86, 1.375, {"nodeWeight":1.5,"group":["etk800_body","etk800_roof"]}],
-         ["rf3l", 0.555, 0.85, 1.335, {"group":["etk800_body","etk800_roof"]}],
+         ["rf3r", -0.555, 0.74, 1.355, {"group":["etk800_body","etk800_roof"]}],
+         ["rf3", 0, 0.75, 1.395, {"nodeWeight":1.5,"group":["etk800_body","etk800_roof"]}],
+         ["rf3l", 0.555, 0.74, 1.355, {"group":["etk800_body","etk800_roof"]}],
 
-         ["rf4r", -0.55, 1.226, 1.289, {"group":["etk800_body","etk800_roof"]}],//weight added by glass
-         ["rf4", 0, 1.29, 1.311, {"nodeWeight":1.5,"group":["etk800_body","etk800_roof"]}],
-         ["rf4l", 0.55, 1.226, 1.289, {"group":["etk800_body","etk800_roof"]}],//weight added by glass
+         ["rf4r", -0.545, 1.03, 1.345, {"group":["etk800_body","etk800_roof"]}],//weight added by glass
+         ["rf4", 0, 1.04, 1.385, {"nodeWeight":1.5,"group":["etk800_body","etk800_roof"]}],
+         ["rf4l", 0.545, 1.03, 1.345, {"group":["etk800_body","etk800_roof"]}],//weight added by glass
+         //wagon
+         ["rf5r", -0.535, 1.33, 1.335, {"group":["etk800_body","etk800_roof"]}],//weight added by glass
+         ["rf5", 0, 1.35, 1.37, {"nodeWeight":1.5,"group":["etk800_body","etk800_roof"]}],
+         ["rf5l", 0.535, 1.33, 1.335, {"group":["etk800_body","etk800_roof"]}],//weight added by glass
+
+         ["rf6r", -0.53, 1.60, 1.31, {"group":["etk800_body","etk800_roof"]}],//weight added by glass
+         ["rf6", 0, 1.62, 1.35, {"nodeWeight":1.5,"group":["etk800_body","etk800_roof"]}],
+         ["rf6l", 0.53, 1.60, 1.31, {"group":["etk800_body","etk800_roof"]}],//weight added by glass
 
          //roof rigidifier
          {"nodeWeight":2.52},
          {"group":""},
-         ["rf7", 0, 0.6, 1.16, {"collision":false,"selfCollision":false}],
+         ["rf7", 0, 0.9, 1.16, {"collision":false,"selfCollision":false}],
 
          //pillars
          //a pillar
@@ -379,11 +386,17 @@
 
          //c pillar
          {"nodeWeight":1.3},
-         //weight added by glass
-         ["p9r", -0.69, 1.148, 1.111],
-         ["p9l", 0.69, 1.148, 1.111],
-         ["p10r", -0.61, 1.456, 1.183],
-         ["p10l", 0.61, 1.456, 1.183],
+         ["p9r", -0.70, 1.06, 1.14],
+         ["p9l", 0.70, 1.06, 1.14],
+         ["p10r", -0.69, 1.20, 1.145],//weight added by glass
+         ["p10l", 0.69, 1.20, 1.145],//weight added by glass
+
+         //d pillar
+         {"nodeWeight":2.75},
+         ["p11r", -0.66, 1.57, 1.14],//weight added by glass
+         ["p11l", 0.66, 1.57, 1.14],//weight added by glass
+         ["p12r", -0.62, 1.85, 1.13],
+         ["p12l", 0.62, 1.85, 1.13],
          {"group":""},
     ],
     "beams": [
@@ -575,6 +588,12 @@
           ["rf3r","rf4r"],
           ["rf3","rf4"],
           ["rf3l","rf4l"],
+          ["rf4r","rf5r"],
+          ["rf4","rf5"],
+          ["rf4l","rf5l"],
+          ["rf5r","rf6r"],
+          ["rf5","rf6"],
+          ["rf5l","rf6l"],
 
           //roof main shape widthwise
           {"deformGroup":"windshield_break","deformationTriggerRatio":0.01},
@@ -587,10 +606,12 @@
 
           ["rf3r","rf3"],
           ["rf3","rf3l"],
-          {"deformGroup":"backlight_break","deformationTriggerRatio":0.015},
           ["rf4r","rf4"],
           ["rf4","rf4l"],
-          {"deformGroup":"", "deformationTriggerRatio":""},
+          ["rf5r","rf5"],
+          ["rf5","rf5l"],
+          ["rf6r","rf6"],
+          ["rf6","rf6l"],
 
           //surficial crossing
           {"deformLimitExpansion":""},
@@ -610,6 +631,14 @@
           ["rf3l","rf4"],
           ["rf4r","rf3"],
           ["rf4l","rf3"],
+          ["rf4r","rf5"],
+          ["rf4l","rf5"],
+          ["rf5r","rf4"],
+          ["rf5l","rf4"],
+          ["rf5r","rf6"],
+          ["rf5l","rf6"],
+          ["rf6r","rf5"],
+          ["rf6l","rf5"],
 
           //rigids
           {"beamSpring":801000,"beamDamp":150},
@@ -618,17 +647,26 @@
           ["rf1r","rf1l"],
           {"deformGroup":"sunroof_break","deformationTriggerRatio":0.015},
           ["rf2r","rf2l"],
-          {"deformGroup":"backlight_break","deformationTriggerRatio":0.015},
-          ["rf4r", "rf4l"],
           {"deformGroup":"", "deformationTriggerRatio":""},
+
+          ["rf3r","rf3l"],
+          ["rf4r","rf4l"],
+          ["rf5r","rf5l"],
+          ["rf6r","rf6l"],
+
           //length
           ["rf1r","rf3r", {"deformGroup":"sunroof_break","deformationTriggerRatio":0.015}],
           ["rf1","rf3"],
           ["rf1l","rf3l", {"deformGroup":"sunroof_break","deformationTriggerRatio":0.015}],
-          {"beamDeform":4000,"beamStrength":"FLT_MAX"},
           ["rf2r","rf4r"],
           ["rf2","rf4"],
           ["rf2l","rf4l"],
+          ["rf3r","rf5r"],
+          ["rf3","rf5"],
+          ["rf3l","rf5l"],
+          ["rf4r","rf6r"],
+          ["rf4","rf6"],
+          ["rf4l","rf6l"],
 
           //breakable beams
           {"beamDeform":8000,"beamStrength":14000},
@@ -641,7 +679,7 @@
           ["rf1r","f3rr"],
           ["rf1l","f3ll"],
           {"deformLimitExpansion":1.1},
-          {"deformGroup":""},
+          {"deformGroup":"", "deformationTriggerRatio":""},
           {"disableMeshBreaking":false,"disableTriangleBreaking":false},
 
           //a pillar main shape
@@ -747,7 +785,7 @@
           ["p7l","rf1l"],
           //["p5r","rf1r"],
           //["p5l","rf1l"],
-          {"deformGroup":"", "deformationTriggerRatio":""},
+          {"deformGroup":""},
           {"beamDeform":15600,"beamStrength":"FLT_MAX"},
           ["p8r","rf3r"],
           ["p8l","rf3l"],
@@ -831,81 +869,137 @@
           ["rf4r","rf7"],
           ["rf4","rf7"],
           ["rf4l","rf7"],
+          ["rf5r","rf7"],
+          ["rf5","rf7"],
+          ["rf5l","rf7"],
+          ["rf6r","rf7"],
+          ["rf6","rf7"],
+          ["rf6l","rf7"],
 
           //c pillar main shape
           {"deformLimitExpansion":1.1},
           {"beamSpring":1001000,"beamDamp":150},
           {"beamDeform":36000,"beamStrength":"FLT_MAX"},
-          {"deformGroup":"quarterglass_R_break","deformationTriggerRatio":0.015}
           ["p9r","p10r"],
           ["p9r","q1r"],
           ["p9r","rf4r"],
-          ["p10r","q1r"],
-          {"deformGroup":"quarterglass_L_break","deformationTriggerRatio":0.015}
+          ["p10r","rf4r"],
           ["p9l","p10l"],
           ["p9l","q1l"],
           ["p9l","rf4l"],
-          ["p10l","q1l"],
-          {"deformGroup":"backlight_break","deformationTriggerRatio":0.015},
-          ["p10r", "tb1r"],
-          ["p10l", "tb1l"],
           ["p10l","rf4l"],
-          ["p10r","rf4r"],
-          {"deformGroup":"", "deformationTriggerRatio":""},
+          ["p10r","q1r"],
+          ["p10l","q1l"],
 
           //corners
           {"deformLimitExpansion":""},
           {"beamDeform":20400,"beamStrength":"FLT_MAX"},
-          {"deformGroup":"quarterglass_R_break","deformationTriggerRatio":0.015}
+          ["p10l","q2l"],
           ["p10r","q2r"],
           ["p9r","q2r"],
           ["p9r","rf3r"],
-          ["p9r", "tb1r"],
-          {"deformGroup":"quarterglass_L_break","deformationTriggerRatio":0.015}
-          ["p10l","q2l"],
           ["p9l","q2l"],
           ["p9l","rf3l"],
-          ["p9l", "tb1l"],
-          {"deformGroup":"", "deformationTriggerRatio":""},
 
           //rigids
-          {"deformGroup":"quarterglass_R_break","deformationTriggerRatio":0.015}
           ["q1r","rf4r"],
           ["q2r","rf4r"],
           ["q1r","rf3r"],
-          {"deformGroup":"quarterglass_L_break","deformationTriggerRatio":0.015}
           ["q1l","rf4l"],
           ["q2l","rf4l"],
           ["q1l","rf3l"],
-          {"deformGroup":"", "deformationTriggerRatio":""},
 
           {"beamDeform":12000,"beamStrength":"FLT_MAX"},
-          {"deformGroup":"quarterglass_R_break","deformationTriggerRatio":0.015}
           ["p9r","rf4"],
-          ["p9r","rf3"],
-          {"deformGroup":"quarterglass_L_break","deformationTriggerRatio":0.015}
           ["p9l","rf4"],
-          ["p9l","rf3"],
-          {"deformGroup":"backlight_break","deformationTriggerRatio":0.015},
           ["p10r","rf4"],
           ["p10l","rf4"],
-          ["rf4r", "tb1r"],
-          ["rf4l", "tb1l"],
-          ["p10r","rf3r"],
-          ["p10l","rf3l"],
-          ["q1r","rf4r"],
-          ["q1l","rf4l"],
+          ["p9r","rf3"],
+          ["p9l","rf3"],
+
+          ["p10r","rf5r"],
+          ["p10l","rf5l"],
+
+          {"beamDeform":3000,"beamStrength":"FLT_MAX"},
+          ["q10l", "p10l"],
+          ["q10l", "p9l"],
+          ["q10r", "p9r"],
+          ["q10r", "p10r"],
+          ["p9l", "r1ll"],
+          ["p10l", "r1ll"],
+          ["p9r", "r1rr"],
+          ["p10r", "r1rr"],
+
+          //d pillar main shape
+          {"deformLimitExpansion":1.1},
+          {"beamSpring":1001000,"beamDamp":150},
+          {"beamDeform":32000,"beamStrength":"FLT_MAX"},
+          {"deformGroup":"sideglass_R_break","deformationTriggerRatio":0.03},
+          ["p11r","p12r"],
+          ["p11r","q2r"],
+          ["p11r","rf5r", {"beamDeform":12000}],
+          ["p12r","rf6r"],
+          {"deformGroup":"sideglass_L_break","deformationTriggerRatio":0.03},
+          ["p11l","p12l"],
+          ["p11l","q2l"],
+          ["p11l","rf5l", {"beamDeform":12000}],
+          ["p12l","rf6l"],
+          {"deformGroup":"", "deformationTriggerRatio":""},
+          ["p12r","q4r"],
+          ["p12l","q4l"],
+
+          //corners
+          {"deformLimitExpansion":""},
+          {"beamDeform":17400,"beamStrength":"FLT_MAX"},
+          {"deformGroup":"sideglass_R_break","deformationTriggerRatio":0.03},
+          ["p11r","rf6", {"beamDeform":12000}],
+          ["p11r","rf5", {"beamDeform":12000}],
+          ["p12r","rf6", {"beamDeform":12000}],
+          ["p11r","q1r"],
+          ["p12r","q2r"],
+          ["rf5r","p12r"],
+          ["rf6r","p11r"],
+          ["p12r","q3r"],
+          {"deformGroup":"sideglass_L_break","deformationTriggerRatio":0.03},
+          ["p11l","rf6", {"beamDeform":12000}],
+          ["p11l","rf5", {"beamDeform":12000}],
+          ["p12l","rf6", {"beamDeform":12000}],
+          ["p11l","q1l"],
+          ["p12l","q2l"],
+          ["rf5l","p12l"],
+          ["rf6l","p11l"],
+          ["p12l","q3l"],
+          {"deformGroup":"", "deformationTriggerRatio":""},
+          ["p11r","q4r"],
+          ["p11l","q4l"],
+
+          //rigids
+          {"beamDeform":15000,"beamStrength":"FLT_MAX"},
+          ["p12r","q9r"],
+          ["p11r","q9r"],
+          ["p12l","q9l"],
+          ["p11l","q9l"],
+          ["rf6r","q4r"],
+          ["rf6l","q4l"],
+          ["rf6","q4r"],
+          ["rf6","q4l"],
+          {"deformGroup":"sideglass_R_break","deformationTriggerRatio":0.03},
+          ["rf6r","q3r"],
+          ["rf5r","q3r"],
+          {"deformGroup":"sideglass_L_break","deformationTriggerRatio":0.03},
+          ["rf6l","q3l"],
+          ["rf5l","q3l"],
           {"deformGroup":"", "deformationTriggerRatio":""},
 
-          {"beamDeform":5000,"beamStrength":"FLT_MAX"},
-          ["p10r", "f9r"],
-          ["p9r", "f9r"],
-          ["p10l", "f9l"],
-          ["p9l", "f9l"],
-          {"deformGroup":"backlight_break","deformationTriggerRatio":0.015},
-          ["p10l", "tb1"],
-          ["p10r", "tb1"],
-          {"deformGroup":"", "deformationTriggerRatio":""},
+          {"beamDeform":2500,"beamStrength":"FLT_MAX"},
+          ["p11l", "r1ll"],
+          ["p12l", "r6ll"],
+          ["p11r", "r1rr"],
+          ["p12r", "r5rr"],
+          ["q10l", "p11l"],
+          ["q10l", "p12l"],
+          ["q10r", "p12r"],
+          ["q10r", "p11r"],
 
           //quarter panel main shape lengthwise
           {"deformLimitExpansion":1.1},
@@ -958,7 +1052,7 @@
 
           //corner rigids
           {"beamSpring":1251000,"beamDamp":150},
-          {"beamDeform":7500,"beamStrength":"FLT_MAX"},
+          {"beamDeform":4500,"beamStrength":"FLT_MAX"},
           ["f4rr","q6r"],
           ["f4ll","q6l"],
           ["f4rr","q7r"],
@@ -969,6 +1063,24 @@
           ["q1l","f4ll"],
           ["q1r","f9r"],
           ["q1l","f9l"],
+
+          //rigidifier
+          {"beamDeform":4500,"beamStrength":"FLT_MAX"},
+          ["q10l", "q1l"],
+          ["q10l", "q5l"],
+          ["q10l", "q6l"],
+          ["q10l", "q2l"],
+          ["q10l", "q7l"],
+          ["q10l", "q8l"],
+          ["q10l", "q3l"],
+
+          ["q10r", "q1r"],
+          ["q10r", "q5r"],
+          ["q10r", "q6r"],
+          ["q10r", "q2r"],
+          ["q10r", "q7r"],
+          ["q10r", "q8r"],
+          ["q10r", "q3r"],
 
           //attach
           {"deformLimitExpansion":1.1},
@@ -1013,6 +1125,16 @@
           ["q8l","r2ll"],
           ["q8r","r6rr"],
           ["q8l","r6ll"],
+
+          //rigidifier
+          {"beamDeform":3500,"beamStrength":"FLT_MAX"},
+          ["q10l", "r1ll"],
+          ["q10l", "r5ll"],
+          ["q10l", "f4ll"],
+
+          ["q10r", "r1rr"],
+          ["q10r", "r5rr"],
+          ["q10r", "f4rr"],
 
           //strong
           {"deformLimitExpansion":1.1},
@@ -1063,56 +1185,6 @@
           ["q2l", "r5"],
           ["q1l", "r1"],
           ["q2l", "r1"],
-
-          //trunk base main shape lengthwise
-          {"deformLimitExpansion":1.1},
-          {"beamSpring":1501000,"beamDamp":150},
-          {"beamDeform":20700,"beamStrength":"FLT_MAX"},
-          ["q3r", "tb1r"],
-          ["q3l", "tb1l"],
-          ["tb1r", "tb1", {"deformGroup":"backlight_break","deformationTriggerRatio":0.015}],
-          ["tb1", "tb1l", {"deformGroup":"backlight_break","deformationTriggerRatio":0.015}],
-          ["tb2", "q1r"],
-          ["tb2", "q1l"],
-          ["tb2", "tb1"],
-          {"beamDeform":18700,"beamStrength":"FLT_MAX"},
-          ["tb1r", "q2r"],
-          ["tb1l", "q2l"],
-          {"beamDeform":16700,"beamStrength":"FLT_MAX"},
-          ["tb1l", "q4l"],
-          ["tb1r", "q4r"],
-
-          //surficial crossing
-          {"deformLimitExpansion":""},
-          {"beamDeform":13800,"beamStrength":"FLT_MAX"},
-          ["q2l", "tb1", {"deformGroup":"backlight_break","deformationTriggerRatio":0.015}],
-          ["q2r", "tb1", {"deformGroup":"backlight_break","deformationTriggerRatio":0.015}],
-          ["q2l", "tb2"],
-          ["q2r", "tb2"],
-
-          //corner rigids
-          {"beamSpring":1251000,"beamDamp":150},
-          {"beamDeform":7500,"beamStrength":"FLT_MAX"},
-          ["tb2", "r1ll"],
-          ["tb2", "r1rr"],
-          ["tb1", "q3l"],
-          ["tb1", "r5ll"],
-          ["tb1", "q3r"],
-          ["tb1", "r5rr"],
-          ["tb1", "r6ll"],
-          ["tb1", "r6rr"],
-
-          ["tb1l", "r6ll"],
-          ["tb1l", "r5ll"],
-          ["tb1r", "r6rr"],
-          ["tb1r", "r5rr"],
-
-          //extra
-          {"beamDeform":5500,"beamStrength":"FLT_MAX"},
-          ["r5rr", "tb1l"],
-          ["r5ll", "tb1r"],
-          ["r1rr", "q1l"],
-          ["r1ll", "q1r"],
 
           //rear crush beams
           {"beamDeform":8400,"beamStrength":"FLT_MAX"},
@@ -1590,6 +1662,10 @@
           ["f7r","f7l"],
           ["f8r","f8l"],
           ["f9r","f9l"],
+          ["r1","r1l"{"beamSpring":301000,"beamDamp":50},],
+          ["r1","r1r"{"beamSpring":301000,"beamDamp":50},],
+          ["r1l","r1ll"{"beamSpring":301000,"beamDamp":50},],
+          ["r1r","r1rr"{"beamSpring":301000,"beamDamp":50},],
 
           //floor thickness surficial crossing
           {"deformLimitExpansion":""},
@@ -1602,6 +1678,8 @@
           ["f7l","f5ll"],
           ["f7r","f5l"],
           ["f7l","f5r"],
+          ["r5","r1l"{"beamSpring":801000,"beamDamp":50},],
+          ["r5","r1r"{"beamSpring":801000,"beamDamp":50},],
 
           //floor thickness vertical attach
           {"deformLimitExpansion":1.1},
@@ -1862,56 +1940,9 @@
             ["fi1r", "fi2r", "f1rr"],
             ["f2rr", "f1rr", "fi2r"],
 
-            //trunk inside
-            {"dragCoef":0},
-            {"group":"etk800_rear"},
-            ["r7rr", "q4r",  "r6rr"],
-            ["r6rr", "q4r",  "r5rr"],
-            ["tb1r", "r5rr", "q4r"],
-            ["r6rr", "r5rr", "r6"],
-            ["r5",   "r6",   "r5rr"],
-            ["r7rr", "r6rr", "r6"],
-            ["r7rr", "r6",   "r7"],
-
-            ["q4l",  "r7ll", "r6ll"],
-            ["q4l",  "r6ll", "r5ll"],
-            ["r5ll", "tb1l", "q4l"],
-            ["r5ll", "r6ll", "r6"],
-            ["r6",   "r5",   "r5ll"],
-            ["r6ll", "r7ll", "r6"],
-            ["r6",   "r7ll", "r7"],
-
-            ["tb1", "q2l", "tb1l"],
-            ["q2l", "tb2", "q1l"],
-            ["tb1", "tb2", "q2l"],
-            ["q2r", "tb1", "tb1r"],
-            ["q2r", "q1r", "tb2"],
-            ["tb2", "tb1", "q2r"],
-
-            ["r5rr", "r1rr", "r1"],
-            ["r1", "r5", "r5rr"],
-            ["r5", "r1", "r5ll"],
-            ["r5ll", "r1", "r1ll"],
-            ["q2r", "r1rr", "r5rr"],
-            ["r5rr", "tb1r", "q2r"],
-            ["r5ll", "r1ll", "q2l"],
-            ["q2l", "tb1l", "r5ll"],
-            ["q1r", "r1rr", "q2r"],
-            ["r1ll", "q1l", "q2l"],
-            ["r1", "f9r", "f9l"],
-            ["f9l", "r1ll", "r1"],
-            ["r1", "r1rr", "f9r"],
-            ["r1rr", "q5r", "f9r"],
-            ["r1ll", "f9l", "q5l"],
-            ["q1l", "r1ll", "q5l"],
-            ["q1r", "q5r", "r1rr"],
-
             //rear end
-            {"dragCoef":8.75},
+            {"dragCoef":35},
             {"group":"etk800_rear"},
-
-            ["q4l","r4ll","r7ll"],
-            ["r4rr","q4r","r7rr"],
 
             ["q4l","q9l","r4ll"],
             ["q9r","q4r","r4rr"],
@@ -1921,13 +1952,47 @@
             ["r4ll", "r4", "r7ll"],
             ["r4", "r4rr", "r7rr"],
 
-            {"dragCoef":7},
-            ["rf4l", "p10l", "rf4"],
-            ["rf4", "p10r", "rf4r"],
-            ["p10l", "tb1l", "tb1"],
-            ["tb1", "tb1r", "p10r"],
-            ["rf4", "tb1", "p10r"],
-            ["rf4", "p10l", "tb1"],
+            {"dragCoef":0},
+            ["q2l",  "q10l", "q1l"],
+            ["q3l",  "q10l", "q2l"],
+            ["q4l",  "q10l", "q3l"],
+            ["q4l",  "r4ll", "r6ll"],
+            ["q10l", "r5ll", "r1l"],
+            ["q10l", "q5l",  "q1l"],
+            ["q10l", "r1l", "q5l"],
+            ["q4l",  "r5ll", "q10l"],
+            ["q4l",  "r6ll", "r5ll"],
+
+            ["q10r", "q2r",  "q1r"],
+            ["q10r", "q3r",  "q2r"],
+            ["q10r", "q4r",  "q3r"],
+            ["r4rr", "q4r",  "r6rr"],
+            ["r5rr", "q10r", "r1r"],
+            ["q5r",  "q10r", "q1r"],
+            ["r1r", "q10r", "q5r"],
+            ["r5rr", "q4r",  "q10r"],
+            ["r6rr", "q4r",  "r5rr"],
+
+            ["r6ll", "r4ll", "r7ll"],
+            ["r6rr", "r7rr", "r4rr"],
+            ["r6", "r7", "r7rr"],
+            ["r6", "r7rr", "r6rr"],
+            ["r6", "r7ll", "r7"],
+            ["r6", "r6ll", "r7ll"],
+            ["r5ll", "r6ll", "r6"],
+            ["r6", "r6rr", "r5rr"],
+            ["r5rr", "r5", "r6"],
+            ["r5", "r5ll", "r6"],
+            ["r1l", "r5ll", "r5"],
+            ["r5", "r1", "r1l"],
+            ["r1", "r5", "r1r"],
+            ["r1r", "r5", "r5rr"],
+
+            ["r1l", "f9l", "q5l"],
+            ["r1", "f9l", "r1l"],
+            ["r1", "f9r", "f9l"],
+            ["r1", "r1r", "f9r"],
+            ["q5r", "f9r", "r1r"],
 
             //front end
             {"group":"etk800_front"},
@@ -1949,7 +2014,7 @@
             ["f15", "f15r", "f13rr"],
             ["f15", "f13ll", "f15l"],
             ["f15", "f13rr", "f13ll"],
-            {"dragCoef":7},
+            {"dragCoef":8.75},
             ["f13ll", "f13rr", "f11rr"],
             ["f11rr", "f11ll", "f13ll"],
             ["f11rr", "f18", "f11ll"],
@@ -2006,16 +2071,17 @@
             ["r1rr", "r1", "f4r", {"dragCoef":0}],
             ["f4l", "f4r", "r1", {"dragCoef":0}],
             ["r1", "r1ll", "f4l", {"dragCoef":0}],
+
             ["q8l", "r1ll", "r2ll"],
             ["q8l", "r2ll", "r3ll"],
             ["r2ll", "r1ll", "r1"],
             ["r1", "r1rr", "r2rr"],
             ["r2rr", "r1rr", "q8r"],
             ["q8r", "r3rr", "r2rr"],
-            ["r3", "r2rr", "r3rr",{"dragCoef":40.25, "liftCoef":40}],//rear lift tuning
-            ["r3", "r3ll", "r2ll",{"dragCoef":40.25, "liftCoef":40}],//rear lift tuning
-            ["r2ll", "r1", "r3",  {"dragCoef":40.25, "liftCoef":40}],//rear lift tuning
-            ["r3", "r1", "r2rr",  {"dragCoef":40.25, "liftCoef":40}],//rear lift tuning
+            ["r3", "r2rr", "r3rr", {"dragCoef":119, "liftCoef":170}],//rear lift tuning
+            ["r3", "r3ll", "r2ll", {"dragCoef":119, "liftCoef":170}],//rear lift tuning
+            ["r2ll", "r1", "r3",   {"dragCoef":119, "liftCoef":170}],//rear lift tuning
+            ["r3", "r1", "r2rr",   {"dragCoef":119, "liftCoef":170}],//rear lift tuning
 
             //roof
             {"dragCoef":3.5},
@@ -2037,6 +2103,16 @@
             ["rf3","rf3l","rf4l"],
             ["rf4","rf3","rf4l"],
 
+            ["rf4r","rf4","rf5r"],
+            ["rf4","rf5","rf5r"],
+            ["rf4","rf4l","rf5l"],
+            ["rf5","rf4","rf5l"],
+
+            ["rf5r","rf5","rf6r"],
+            ["rf5","rf6","rf6r"],
+            ["rf5","rf5l","rf6l"],
+            ["rf6","rf5","rf6l"],
+
             //right side
             {"dragCoef":14},
             {"group":"etk800_side_R"},
@@ -2057,15 +2133,7 @@
             ["q7r","q8r","r1rr"],
 
             ["r1rr", "f4rr", "q5r"],
-
-            ["rf3r","rf4r","p9r"],
             ["rf4r","p10r","p9r"],
-            ["tb1r", "q4r",  "q3r"],
-            ["tb1r", "q3r",  "q2r"],
-            ["p9r",  "q2r",  "q1r"],
-            ["p10r", "q2r",  "p9r"],
-            ["p10r", "tb1r", "q2r"],
-            ["p3r", "f3rr", "f2rr"],
 
             ["p3r","p4r","f3rr"],
             ["p5r","p6r","p4r"],
@@ -2075,7 +2143,7 @@
             ["rf2r","p8r","p7r"],
             ["rf1r","p2r","p1r"],
             ["p1r","p2r","f6rr"],
-
+            ["p3r", "f3rr", "f2rr"],
 
             ["f14rr", "f6rr",  "f5rr"],
             ["f14rr", "f5rr",  "f14r"],
@@ -2089,6 +2157,17 @@
             ["f10rr", "f12rr", "f1r"],
             ["f12rr", "f14r",  "f1rr", {"dragCoef":43.75}],
             ["f12rr", "f1rr",  "f1r", {"dragCoef":43.75}],
+
+            ["p10r","q1r","p9r"],
+            ["p10r","q2r","q1r"],
+            ["p11r","q2r","p10r"],
+            ["p11r","q3r","q2r"],
+            ["p12r","q3r","p11r"],
+            ["p12r","q4r","q3r"],
+            ["rf5r","p10r","rf4r"],
+            ["rf5r","p11r","p10r"],
+            ["rf6r","p11r","rf5r"],
+            ["rf6r","p12r","p11r"],
 
             //left side
             {"group":"etk800_side_L"},
@@ -2109,15 +2188,7 @@
             ["q8l","q7l","r1ll"],
 
             ["f4ll", "r1ll", "q5l"],
-
-            ["rf4l","rf3l","p9l"],
             ["rf4l","p9l","p10l"],
-            ["q4l",  "tb1l", "q3l"],
-            ["q3l",  "tb1l", "q2l"],
-            ["q2l",  "p9l",  "q1l"],
-            ["q2l",  "p10l", "p9l"],
-            ["tb1l", "p10l", "q2l"],
-            ["p3l", "f2ll", "f3ll"],
 
             ["p4l","p3l","f3ll"],
             ["p6l","p5l","p4l"],
@@ -2127,6 +2198,7 @@
             ["rf2l","p7l","p8l"],
             ["rf1l","p1l","p2l"],
             ["p2l","p1l","f6ll"],
+            ["p3l", "f2ll", "f3ll"],
 
             ["f6ll",  "f14ll", "f5ll"],
             ["f5ll",  "f14ll", "f14l"],
@@ -2141,11 +2213,115 @@
             ["f14l",  "f12ll", "f1ll", {"dragCoef":43.75}],
             ["f1ll",  "f12ll", "f1l", {"dragCoef":43.75}],
 
+            ["p9l","q1l","p10l"],
+            ["p10l","q1l","q2l"],
+            ["p10l","q2l","p11l"],
+            ["p11l","q2l","q3l"],
+            ["p11l","q3l","p12l"],
+            ["p12l","q3l","q4l"],
+            ["rf4l","p10l","rf5l"],
+            ["rf5l","p10l","p11l"],
+            ["rf5l","p11l","rf6l"],
+            ["rf6l","p11l","p12l"],
+
             //front end lift tuning
             {"dragCoef":1.75},
-            ["f5l", "f5r", "f14l", {"liftCoef":110}],
-            ["f5l", "f5r", "f14r", {"liftCoef":110}],
+            ["f5l", "f5r", "f14l", {"liftCoef":85}],
+            ["f5l", "f5r", "f14r", {"liftCoef":85}],
             {"group":""},
     ],
+},
+"etk800_strutbrace_F": {
+    "information":{
+        "authors":"BeamNG",
+        "name":"Front Strut Brace",
+        "value":150,
+    },
+    "slotType" : "etk800_strutbrace_F",
+    "flexbodies": [
+         ["mesh", "[group]:", "nonFlexMaterials"],
+         ["etk800_strutbrace_F", ["etk800_strutbar"]],
+    ],
+    "beams": [
+          ["id1:", "id2:"],
+          {"beamSpring":2501000,"beamDamp":250},
+          {"beamDeform":9000,"beamStrength":120000},
+          {"disableMeshBreaking":true,"disableTriangleBreaking":true},
+          {"optional":true},
+          {"deformLimitExpansion":""},
+          ["fs1r","fs1l"],
+          ["fs1r","f6r"],
+          ["fs1l","f6l"],
+          ["fs1r","f6l"],
+          ["fs1l","f6r"],
+
+          ["f14rr","f6r"],
+          ["f14ll","f6l"],
+          {"optional":false},
+          {"disableMeshBreaking":false,"disableTriangleBreaking":false},
+          {"deformLimitExpansion":1.1},
+    ],
+},
+"etk800_strutbrace_F_tt": {
+    "information":{
+        "authors":"BeamNG",
+        "name":"ttSport Front Strut Brace",
+        "value":950,
+    },
+    "slotType" : "etk800_strutbrace_F",
+    "flexbodies": [
+         ["mesh", "[group]:", "nonFlexMaterials"],
+         ["etk800_strutbrace_F", ["etk800_strutbar"]],
+         ["etk800_strutbrace_F_extra", ["etk800_strutbar"]],
+    ],
+    "beams": [
+          ["id1:", "id2:"],
+          {"beamSpring":2501000,"beamDamp":250},
+          {"beamDeform":9000,"beamStrength":120000},
+          {"disableMeshBreaking":true,"disableTriangleBreaking":true},
+          {"optional":true},
+          {"deformLimitExpansion":""},
+          ["fs1r","fs1l"],
+          ["fs1r","f6r"],
+          ["fs1l","f6l"],
+          ["fs1r","f6l"],
+          ["fs1l","f6r"],
+
+          ["f14rr","f6r"],
+          ["f14ll","f6l"],
+          //
+          {"beamDeform":6000,"beamStrength":18000},
+          ["fs1r","f15r"],
+          ["fs1r","f15"],
+          ["fs1l","f15"],
+          ["fs1l","f15l"],
+          {"optional":false},
+          {"disableMeshBreaking":false,"disableTriangleBreaking":false},
+          {"deformLimitExpansion":1.1},
+    ],
+},
+"etk800_screen_branding_default": {
+    "information":{
+        "authors":"BeamNG",
+        "name":"Default",
+        "value":1,
+    },
+    "slotType" : "etk800_screen_branding",
+    "glowMap":{
+        "etk800_screen":{"simpleFunction":{"ignitionLevel":0.5}, "off":"screen_off","on":"etk800_naviscreen_accessory", "on_intense":"etk800_screen"},
+        "etk800_gauges_screen":{"simpleFunction":{"ignitionLevel":0.5}, "off":"invisible", "on":"invisible", "on_intense":"etk800_gauges_screen"},
+    },
+},
+"etk800_screen_branding_ttsport": {
+    "information":{
+        "authors":"BeamNG",
+        "name":"ttSport",
+        "value":1,
+    },
+    "slotType" : "etk800_screen_branding",
+    "glowMap":{
+        "etk800_screen":{"simpleFunction":{"ignitionLevel":0.5}, "off":"screen_off","on":"etk800_ttsport_naviscreen_accessory", "on_intense":"etk800_screen"},
+        "etk800_gauges_screen":{"simpleFunction":{"ignitionLevel":0.5}, "off":"invisible", "on":"invisible", "on_intense":"etk800_gauges_screen"},
+    },
 },
 }
