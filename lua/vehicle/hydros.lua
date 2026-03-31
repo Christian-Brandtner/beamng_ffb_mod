@@ -66,7 +66,7 @@ local softlockForceCoef                     = 1
 local softlockDegrees                       = 40                                  -- in these last degrees of steering range, we apply forces to keep the USB steering wheel within the vlua steering lock. e.g. if driving a 360deg Bolide with a 900deg logitech wheel, then from 320 to 360deg (and beyond) the logitech will start pushing back
 local softlockThreshold                     = nil
 local softlockDamping                       = 1
-local ffbSpeedFast                          = 25 / 3.6
+local ffbSpeedFast                          = 50 / 3.6
 local dtInternal                            = 1
 local m1, delta1m1, delta1m1m2
 local y1, y2, y2R                           = 0, 0, 0
