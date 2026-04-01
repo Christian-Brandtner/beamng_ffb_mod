@@ -28,6 +28,10 @@ local CFG                          = {
 local ffbHoldActive                = false
 local driverInputCoef              = 1.0 -- 1.0 = driver pushing, <1.0 = wheel returning to center
 
+-- debug printing: set to true to enable, prints once per second to avoid spam
+local DBG                          = true
+local dbgTimer                     = 0
+
 local function getSpeedAssistCoef(speedKph)
     if speedKph < 0.8 then
         return 0.30                                     -- parked
@@ -258,7 +262,30 @@ local ffbDuringPrevFrame = false
 local function FFBcalc(wheelDispl, wheelPos)
     local rawForce = vehicleFFBForceCoef * wheelDispl * M.wheelPowerSteeringCoef + externalForce
     local holdMult = ffbHoldActive and CFG.holdScale or 1.0
-    local forceAtWheel = M.wheelFFBForceCoefCurrent * ffb_process(rawForce) * holdMult
+    local processed = ffb_process(rawForce)
+    local forceAtWheel = M.wheelFFBForceCoefCurrent * processed * holdMult
+
+    -- debug: show pipeline values and tire lateral force candidates
+    if DBG and dbgTimer <= 0 then
+        local speedKph = (electrics.values.airspeed or 0) * 3.6
+        -- sum front wheel lateral forces as a rack load proxy
+        local latForce = 0
+        local frontSlipEnergy = 0
+        for i = 0, wheelCount - 1 do
+            local w = wheels.wheels[i]
+            if w then
+                -- lastSlip is in m/s of slip velocity, correlates with lateral load
+                latForce = latForce + (w.lastSlip or 0)
+                frontSlipEnergy = frontSlipEnergy + (w.slipEnergy or 0)
+            end
+        end
+        print(string.format(
+            "[FFB] spd=%.1fkph | displ=%.4f raw=%.4f | proc=%.4f fAW=%.3f | drvCoef=%.2f | latSlip=%.3f slipE=%.0f",
+            speedKph, wheelDispl, rawForce, processed, forceAtWheel,
+            driverInputCoef, latForce, frontSlipEnergy
+        ))
+        dbgTimer = 1.0
+    end
 
     if FFBID >= 0 and playerInfo.anyPlayerSeated then
         ffbDuringCurFrame = true
@@ -586,6 +613,11 @@ local function updateGFX(dt) -- dt in seconds
             targetCoef = CFG.assistReturnScale
         end
         driverInputCoef = lerp(driverInputCoef, targetCoef, min(1, dt * CFG.inputCoefRate))
+
+        -- debug: print detection state when it changes significantly
+        if DBG then
+            dbgTimer = dbgTimer - dt
+        end
 
         GforceVelCoef = min(1, 1 / (abs(wheelvel) + 1))
         M.curForceLimit = curForceLimitSmoother:getWithRate(M.wheelFFBForceLimit, obj:getRealdt(), 1) -- ffb spike preventer after spawn/reload/pause/etc. uses dtReal, since this safety smoother is intended to follow wall time
