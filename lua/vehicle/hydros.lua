@@ -7,10 +7,21 @@ local M = {}
 
 local FFmax = 10
 
+-- local CFG = {
+--     rackGain  = 1.8,
+--     tanhScale = 0.35,
+--     holdScale = 0.3,
+-- }
+
 local CFG = {
-    rackGain  = 1.8,
-    tanhScale = 0.35,
-    holdScale = 0.3,
+    rackGain    = 1.8,  -- overall scale, leave alone for now
+    tanhScale   = 0.35, -- keep for the high-force taper
+    holdScale   = 0.3,
+
+    -- rack force assist shaping
+    deadzone    = 0.04, -- below this rawForce, no assist (torsion bar not yet twisted)
+    assistKick  = 8.0,  -- slope of assist region (steep — power steering surges in)
+    assistBlend = 0.15, -- rawForce level where we blend from steep to tanh plateau
 }
 
 local ffbHoldActive = false
@@ -31,10 +42,32 @@ local function getSpeedAssistCoef(speedKph)
     end
 end
 
+-- local function ffb_process(rawForce)
+--     local speedKph = (electrics.values.airspeed or 0) * 3.6
+--     local assistCoef = getSpeedAssistCoef(speedKph)
+--     return math.tanh(rawForce * CFG.rackGain * assistCoef * CFG.tanhScale)
+-- end
 local function ffb_process(rawForce)
-    local speedKph = (electrics.values.airspeed or 0) * 3.6
+    local speedKph   = (electrics.values.airspeed or 0) * 3.6
     local assistCoef = getSpeedAssistCoef(speedKph)
-    return math.tanh(rawForce * CFG.rackGain * assistCoef * CFG.tanhScale)
+    local absF       = abs(rawForce)
+    local signF      = rawForce >= 0 and 1 or -1
+
+    local shaped
+    if absF < CFG.deadzone then
+        -- below torsion bar threshold: very light, just road texture
+        shaped = absF * 0.3
+    elseif absF < CFG.assistBlend then
+        -- assist has kicked in: driver input causes a big surge of rack force
+        -- this is the steep part of the boost curve (Image 3 blue line)
+        local t = (absF - CFG.deadzone) / (CFG.assistBlend - CFG.deadzone)
+        shaped = lerp(CFG.deadzone * 0.3, CFG.assistBlend * CFG.assistKick, t)
+    else
+        -- high rack force: tanh plateau, assist starts tapering
+        shaped = math.tanh(absF * CFG.rackGain * CFG.tanhScale)
+    end
+
+    return signF * shaped 
 end
 
 M.enableFFB                                 = true                      -- will skip the actual FFB requests to the connected hardware
