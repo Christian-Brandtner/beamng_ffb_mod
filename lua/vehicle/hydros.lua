@@ -3,28 +3,30 @@
 -- file, You can obtain one at http://beamng.com/bCDDL-1.1.txt
 
 local min, max, abs, sqrt, clockhp = math.min, math.max, math.abs, math.sqrt, os.clockhp
-local M = {}
+local M                            = {}
 
-local FFmax = 10
+local FFmax                        = 10
 
--- local CFG = {
---     rackGain  = 1.8,
---     tanhScale = 0.35,
---     holdScale = 0.3,
--- }
+local CFG                          = {
+    rackGain          = 1.8, -- overall output scale
+    tanhScale         = 0.35, -- compression of high rack forces
+    holdScale         = 0.3, -- FFB multiplier when hold button is pressed
 
-local CFG = {
-    rackGain    = 1.8,  -- overall scale, leave alone for now
-    tanhScale   = 0.35, -- keep for the high-force taper
-    holdScale   = 0.3,
+    -- boost curve shaping (all in rawForce units, approx ±1.2 max)
+    deadzone          = 0.04, -- below this: minimal force, torsion bar not yet twisted
+    assistKick        = 8.0, -- slope through the assist surge region
+    assistBlend       = 0.15, -- rawForce where surge hands off to tanh plateau
 
-    -- rack force assist shaping
-    deadzone    = 0.04, -- below this rawForce, no assist (torsion bar not yet twisted)
-    assistKick  = 8.0,  -- slope of assist region (steep — power steering surges in)
-    assistBlend = 0.15, -- rawForce level where we blend from steep to tanh plateau
+    -- input direction detection
+    assistReturnScale = 0.45, -- assist multiplier when wheel is returning/releasing
+    -- 1.0 = no distinction, 0.0 = full rack force on return
+    -- lower = heavier wheel during snap-back and drifts
+    inputCoefRate     = 8.0, -- lerp speed for transitioning between push/return states
+    -- higher = snappier detection, lower = more gradual
 }
 
-local ffbHoldActive = false
+local ffbHoldActive                = false
+local driverInputCoef              = 1.0 -- 1.0 = driver pushing, <1.0 = wheel returning to center
 
 local function getSpeedAssistCoef(speedKph)
     if speedKph < 0.8 then
@@ -42,11 +44,6 @@ local function getSpeedAssistCoef(speedKph)
     end
 end
 
--- local function ffb_process(rawForce)
---     local speedKph = (electrics.values.airspeed or 0) * 3.6
---     local assistCoef = getSpeedAssistCoef(speedKph)
---     return math.tanh(rawForce * CFG.rackGain * assistCoef * CFG.tanhScale)
--- end
 local function ffb_process(rawForce)
     local speedKph   = (electrics.values.airspeed or 0) * 3.6
     local assistCoef = getSpeedAssistCoef(speedKph)
@@ -55,19 +52,25 @@ local function ffb_process(rawForce)
 
     local shaped
     if absF < CFG.deadzone then
-        -- below torsion bar threshold: very light, just road texture
+        -- below torsion bar threshold: barely anything, just road texture bleeding through
         shaped = absF * 0.3
     elseif absF < CFG.assistBlend then
-        -- assist has kicked in: driver input causes a big surge of rack force
-        -- this is the steep part of the boost curve (Image 3 blue line)
+        -- assist surge region: small driver input causes big rack force jump
+        -- this is the steep part of Image 3 (boost curve kink)
         local t = (absF - CFG.deadzone) / (CFG.assistBlend - CFG.deadzone)
         shaped = lerp(CFG.deadzone * 0.3, CFG.assistBlend * CFG.assistKick, t)
     else
-        -- high rack force: tanh plateau, assist starts tapering
-        shaped = math.tanh(absF * CFG.rackGain * CFG.tanhScale)
+        -- high rack force: tanh plateau, assist starts tapering off
+        -- speed assist scales the plateau height (heavier at highway speeds)
+        shaped = math.tanh(absF * CFG.rackGain * assistCoef * CFG.tanhScale)
     end
 
-    return signF * shaped 
+    -- reduce assist when wheel is returning to center or driver is releasing
+    -- less assist = more raw rack force bleeds through = heavier wheel feel
+    -- this is what makes drifts and snap-backs feel weighted instead of free
+    shaped = shaped * driverInputCoef
+
+    return signF * shaped
 end
 
 M.enableFFB                                 = true                      -- will skip the actual FFB requests to the connected hardware
@@ -564,6 +567,26 @@ local function updateGFX(dt) -- dt in seconds
         delta1m1m2 = m1 + m2 - 2 * delta1
         prevdt = dt
 
+        -- detect whether driver is actively pushing or wheel is returning/releasing
+        -- y2 is the current steering input command (-1 to 1, from the physical wheel)
+        -- wheelvel is how fast that input is changing this frame
+        -- if they share a sign: wheel moving in the direction it's being held → driver pushing
+        -- if opposite sign: wheel moving toward center or against input → returning/releasing
+        local steeringInput = electrics.values.steering_input or 0
+        local targetCoef
+        if abs(wheelvel) < 0.05 then
+            -- wheel barely moving: neutral, fade back to full assist
+            targetCoef = 1.0
+        elseif sign(wheelvel) == sign(steeringInput) then
+            -- wheel moving in direction of driver input: actively steering
+            targetCoef = 1.0
+        else
+            -- wheel moving against input or toward center: returning, snap-back, or drift
+            -- reduce assist so raw rack force bleeds through = heavier, more weighted feel
+            targetCoef = CFG.assistReturnScale
+        end
+        driverInputCoef = lerp(driverInputCoef, targetCoef, min(1, dt * CFG.inputCoefRate))
+
         GforceVelCoef = min(1, 1 / (abs(wheelvel) + 1))
         M.curForceLimit = curForceLimitSmoother:getWithRate(M.wheelFFBForceLimit, obj:getRealdt(), 1) -- ffb spike preventer after spawn/reload/pause/etc. uses dtReal, since this safety smoother is intended to follow wall time
 
@@ -573,7 +596,7 @@ local function updateGFX(dt) -- dt in seconds
         if ai.isDriving() then
             M.wheelFFBForceCoefCurrent = 0 -- free up the wheel while AI is driving
             FFBsmooth:set(0)
-            curForceLimitSmoother:set(0)
+            curForceLimitSmoother:set(0)   -- MAYBE REMOVE SO THAT IT LOOKS LIKE WHEEL IS DRIVING ITSELF!!! DEMO MODE??
         end
     end
 
