@@ -23,6 +23,19 @@ local CFG                          = {
     -- lower = heavier wheel during snap-back and drifts
     inputCoefRate     = 8.0, -- lerp speed for transitioning between push/return states
     -- higher = snappier detection, lower = more gradual
+
+    -- slip energy blending: adds tire lateral load into the force signal
+    -- slipEnergy at hard cornering limit is roughly 50k-80k in BeamNG units
+    -- slip is added AFTER wheelFFBForceCoefCurrent, so gain is in FFB output units
+    -- target: slipE=50000 → ~2.5 FFB units (FFmax=10), so gain = 2.5/50000
+    slipGain          = 0.00005, -- raise to feel corners more, lower if too heavy
+    -- at limit (~75k slipE) this adds ~3.75 FFB units
+    slipSigned        = true,    -- force pushes in direction of steering input
+
+    -- low speed displacement deadzone: kills jitter from hydro hunting at slow speeds
+    lowSpeedKph       = 15.0,  -- below this speed the deadzone is fully active
+    lowSpeedDeadzone  = 0.003, -- displ smaller than this gets zeroed at low speed
+    -- raise if jitter persists, lower if low-speed feel disappears
 }
 
 local ffbHoldActive                = false
@@ -260,29 +273,51 @@ local ffbDuringCurFrame = false
 local ffbDuringPrevFrame = false
 
 local function FFBcalc(wheelDispl, wheelPos)
+    local speedKph = (electrics.values.airspeed or 0) * 3.6
+
+    -- low speed deadzone: kill hydro hunting jitter below ~15kph
+    -- the deadzone fades out linearly so there's no sudden pop at the threshold
+    local lowSpeedT = clamp(speedKph / CFG.lowSpeedKph, 0, 1) -- 0 at stop, 1 at threshold
+    local dzActive = CFG.lowSpeedDeadzone * (1 - lowSpeedT)   -- deadzone shrinks as speed rises
+    if abs(wheelDispl) < dzActive then
+        wheelDispl = 0
+    end
+
+    -- sum total slip energy across all wheels as a rack load proxy
+    -- this represents the lateral tire force the rack is actually fighting
+    local totalSlipEnergy = 0
+    for i = 0, wheelCount - 1 do
+        local w = wheels.wheels[i]
+        if w then
+            totalSlipEnergy = totalSlipEnergy + (w.slipEnergy or 0)
+        end
+    end
+
+    -- slip contribution is added AFTER wheelFFBForceCoefCurrent multiplication
+    -- slipEnergy must NOT go through the 200x coef or it explodes
+    -- target: slipE=50000 → ~2.5 FFB units (out of FFmax=10), so gain = 2.5/50000 = 0.00005
+    local slipContrib = totalSlipEnergy * CFG.slipGain
+    if CFG.slipSigned then
+        slipContrib = slipContrib * sign(electrics.values.steering_input or 0)
+    end
+
     local rawForce = vehicleFFBForceCoef * wheelDispl * M.wheelPowerSteeringCoef + externalForce
     local holdMult = ffbHoldActive and CFG.holdScale or 1.0
     local processed = ffb_process(rawForce)
-    local forceAtWheel = M.wheelFFBForceCoefCurrent * processed * holdMult
+    -- slip added here, in FFB output units, not multiplied by wheelFFBForceCoefCurrent
+    local forceAtWheel = M.wheelFFBForceCoefCurrent * processed * holdMult + slipContrib
 
-    -- debug: show pipeline values and tire lateral force candidates
+    -- debug: show full pipeline so we can verify both fixes
     if DBG and dbgTimer <= 0 then
-        local speedKph = (electrics.values.airspeed or 0) * 3.6
-        -- sum front wheel lateral forces as a rack load proxy
-        local latForce = 0
-        local frontSlipEnergy = 0
+        local latSlip = 0
         for i = 0, wheelCount - 1 do
             local w = wheels.wheels[i]
-            if w then
-                -- lastSlip is in m/s of slip velocity, correlates with lateral load
-                latForce = latForce + (w.lastSlip or 0)
-                frontSlipEnergy = frontSlipEnergy + (w.slipEnergy or 0)
-            end
+            if w then latSlip = latSlip + (w.lastSlip or 0) end
         end
         print(string.format(
-            "[FFB] spd=%.1fkph | displ=%.4f raw=%.4f | proc=%.4f fAW=%.3f | drvCoef=%.2f | latSlip=%.3f slipE=%.0f",
-            speedKph, wheelDispl, rawForce, processed, forceAtWheel,
-            driverInputCoef, latForce, frontSlipEnergy
+            "[FFB] spd=%.1fkph | displ=%.4f raw=%.4f slip=%.4f | proc=%.4f fAW=%.3f | drvCoef=%.2f | latSlip=%.3f slipE=%.0f",
+            speedKph, wheelDispl, rawForce, slipContrib, processed, forceAtWheel,
+            driverInputCoef, latSlip, totalSlipEnergy
         ))
         dbgTimer = 1.0
     end
