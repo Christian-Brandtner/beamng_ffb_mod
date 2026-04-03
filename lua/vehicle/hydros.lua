@@ -21,7 +21,7 @@ local CFG                          = {
     -- driver input detection: FFB-vs-motion opposition
     -- when wheel moves against the FFB direction → driver is pushing → give assist
     -- when wheel moves with FFB → freely returning → full weight, snap-back
-    assistReturnScale = 0.1,  -- driverInputCoef when pushing (more assist = lighter)
+    assistReturnScale = 0.3,  -- driverInputCoef when pushing (more assist = lighter)
     centerThreshold   = 0.05, -- abs(steeringInput) below this = near center, always free
     pushHoldTime      = 0.12, -- seconds to hold "push" state after last detected input
     -- prevents flickering; raise if feel is choppy
