@@ -7,15 +7,16 @@ local M                                     = {}
 
 local FFmax                                 = 10
 
-M.enableFFB                                 = true       -- will skip the actual FFB requests to the connected hardware
+
+M.enableFFB                                 = true                -- will skip the actual FFB requests to the connected hardware
 M.enableVibration                           = false
-M.enableFFBflood                            = false      -- will skip the timing checks and run at 2KHz no matter what. intended only for debugging and testing purposes, as this will flood the drivers and cripple pretty much all steering wheels
-M.wheelFFBForceCoef                         = 200        -- regular force coef (at speed)
+M.enableFFBflood                            = false               -- will skip the timing checks and run at 2KHz no matter what. intended only for debugging and testing purposes, as this will flood the drivers and cripple pretty much all steering wheels
+M.wheelFFBForceCoef                         = 200                 -- regular force coef (at speed)
 M.wheelFFBForceCoefLowSpeed                 = M.wheelFFBForceCoef -- force coef used at parking speeds
 M.wheelFFBForceCoefCurrent                  = M
-.wheelFFBForceCoefLowSpeed                               -- updated over time depending on speed (start at parking speed) and AI driver
+    .wheelFFBForceCoefLowSpeed                                    -- updated over time depending on speed (start at parking speed) and AI driver
 M.wheelPowerSteeringCoef                    = 1
-M.wheelFFBForceLimit                        = FFmax      -- The FFB steady force limit (in a scale from 0 to FFmax)
+M.wheelFFBForceLimit                        = FFmax               -- The FFB steady force limit (in a scale from 0 to FFmax)
 local wheelFFBSmoothing, wheelFFBSmoothing2 = 50, 50000
 local wheelFFBSmoothing2automatic           = true
 M.GforceCoef                                = 0
@@ -46,10 +47,10 @@ local FFBID_accelerate                      = -1
 local FFBID_brake                           = -1
 
 local curForceLimitSmoother                 = newTemporalSmoothingNonLinear(1000) -- prevent spikes when resetting vehicle (and ideally also when window focus is lost/gained)
-local FFBperiod                             = 0                   -- how small period the steering wheel drivers can cope with, before they crash and burn
-local nextDriverUpdate                      = 0                   -- last time we sent an update to the drivers
+local FFBperiod                             = 0                                   -- how small period the steering wheel drivers can cope with, before they crash and burn
+local nextDriverUpdate                      = 0                                   -- last time we sent an update to the drivers
 local softlockForceCoef                     = 1
-local softlockDegrees                       = 40                  -- in these last degrees of steering range, we apply forces to keep the USB steering wheel within the vlua steering lock. e.g. if driving a 360deg Bolide with a 900deg logitech wheel, then from 320 to 360deg (and beyond) the logitech will start pushing back
+local softlockDegrees                       = 40                                  -- in these last degrees of steering range, we apply forces to keep the USB steering wheel within the vlua steering lock. e.g. if driving a 360deg Bolide with a 900deg logitech wheel, then from 320 to 360deg (and beyond) the logitech will start pushing back
 local softlockThreshold                     = nil
 local softlockDamping                       = 1
 local ffbSpeedFast                          = 5 / 3.6
@@ -71,8 +72,29 @@ local virtualWheelEnabled                   = false
 local virtualWheelT                         = math.huge
 local sendForceFeedbackFun                  = obj.sendForceFeedback
 local externalForce                         = 0
-
 local wheelCount                            = 0
+
+
+
+
+
+local ratedFFB                              = 3.5
+local torqueAtWheel                         = 0
+
+local function calcTorqueAtWheel(maxTorque, currentTorque) -- convert existing torque percentages to Nm for calculations
+  torqueAtWheel = maxTorque * currentTorque
+  return torqueAtWheel
+end
+
+local function normalizeTorqueAtWheel(desiredRealTorque) -- convert Nm to normalized for sending to wheel
+  return desiredRealTorque / ratedFFB
+end
+
+calcTorqueAtWheel(ratedFFB, M.forceAtDriverNorm)
+normalizeTorqueAtWheel(3.5) -- example, return 1.0 to send max FFB to wheel 
+
+
+
 
 local function turnOffFFBInterfaces()
   local function turnOffFFBInterface(id)
@@ -191,7 +213,7 @@ local ffbDuringPrevFrame = false
 
 local function FFBcalc(wheelDispl, wheelPos)
   local forceAtWheel = M.wheelFFBForceCoefCurrent *
-  (vehicleFFBForceCoef * wheelDispl * M.wheelPowerSteeringCoef + externalForce)
+      (vehicleFFBForceCoef * wheelDispl * M.wheelPowerSteeringCoef + externalForce)
 
   if FFBID >= 0 and playerInfo.anyPlayerSeated then
     ffbDuringCurFrame = true
@@ -206,7 +228,7 @@ local function FFBcalc(wheelDispl, wheelPos)
     -- reminder: FFBsmooth must run at a constant rate, such as 2KHz (replace with a temporal smoother otherwise)
     local limit = 10 * M.curForceLimit
     forceAtWheel = FFBsmooth:getWindow(max(min(forceAtWheel, limit), -limit), wheelFFBSmoothing, wheelFFBSmoothing2) -
-    GforceVelCoef * sensors.gx * M.GforceCoef
+        GforceVelCoef * sensors.gx * M.GforceCoef
 
     -- drivers will struggle if sending too many updates per wall clock second, so we throttle them here (according to FFBperiod)
     local now = clockhp() -- important, this must be wall clock time, not sim time (steering wheel drivers don't care about sim time)
@@ -223,7 +245,7 @@ local function FFBcalc(wheelDispl, wheelPos)
       local lockForce = clamp(1 + (absWheelPos - 1) / softlockThreshold, -1, 1)
       if lockForce >= 0 then
         lockForce = lockForce -
-        min(lockForce, square(softlockDamping * max(0, abs(prevWheelPos) - absWheelPos) / physicsDt))
+            min(lockForce, square(softlockDamping * max(0, abs(prevWheelPos) - absWheelPos) / physicsDt))
       end
       local signWheelPos = sign(wheelPos)
       lockForce = signWheelPos * max(signWheelPos * forceAtDriver, M.curForceLimit * lockForce)
@@ -324,9 +346,9 @@ local function vibrationUpdate(dt)
       end
 
       local slipRatio = min(
-      max(
-      (electrics.values.airspeed - abs(wheel.angularVelocityBrakeCouple * wheel.radius * wheel.wheelDir)) /
-      electrics.values.airspeed, 0), 1)
+        max(
+          (electrics.values.airspeed - abs(wheel.angularVelocityBrakeCouple * wheel.radius * wheel.wheelDir)) /
+          electrics.values.airspeed, 0), 1)
       local hasBrake = wheel.brakeTorque > 0
       local isPowered = poweredWheelIndices[index]
 
@@ -349,7 +371,7 @@ local function vibrationUpdate(dt)
     -- calculate relative locked wheels amount and average overSpinning wheels slip
     local lockedWheelsRelative = wheelsWithBrake > 0 and lockedWheels / wheelsWithBrake or 0
     overSpinningWheelsAverageSlip = numberOfPoweredWheels > 0 and overSpinningWheelsAverageSlip / numberOfPoweredWheels or
-    0
+        0
 
     -- Calculate average of the two highest slip energy values
     averageSlipEnergy = (highestSlipEnergy + secondHighestSlipEnergy) / (wheelCount > 1 and 2 or 1)
@@ -376,7 +398,7 @@ local function vibrationUpdate(dt)
     -- set the vibration values
     totalForce = totalForce * stoppedVehicleMultiplier -- force is normalized to 1
     local totalForceBrake = math.min(lockedWheelsRelative * stoppedVehicleMultiplier * M.wheelFFBForceCoef / 100, 1) * 20 /
-    2
+        2
     local totalForceAccelerate = math.min(overSpinningWheelsAverageSlip * M.wheelFFBForceCoef / 100, 1) * 23 / 2
 
     sendForceFeedbackFun(obj, FFBID, totalForce * 10, 0, 0, 0) -- the c++ api expects a value between 0 and 10
@@ -431,7 +453,7 @@ local function updateGFX(dt) -- dt in seconds
       local absStress = abs(stress)
       if absStress > h.forceLimit then
         inputFlex[h.inputSource].offsetDiff = inputFlex[h.inputSource].offsetDiff +
-        signApply(stress, absStress - h.forceLimit) / (v.data.beams[h.bcid].beamSpring * min(h.multOut, h.multIn))
+            signApply(stress, absStress - h.forceLimit) / (v.data.beams[h.bcid].beamSpring * min(h.multOut, h.multIn))
       end
     end
 
@@ -487,7 +509,7 @@ local function updateGFX(dt) -- dt in seconds
     local delta0 = (y1 - y0) / (prevdt + 1e-30)
     local delta1 = (y2 - y1) * invDt
     m1 = (sign(delta0) + sign(delta1)) *
-    min(abs(delta0), abs(delta1), 0.5 * abs((dt * delta0 + prevdt * delta1) / (prevdt + dt + 1e-30)))
+        min(abs(delta0), abs(delta1), 0.5 * abs((dt * delta0 + prevdt * delta1) / (prevdt + dt + 1e-30)))
     local m2 = (sign(delta1) + sign(delta2)) * min(abs(delta1), abs(delta2), 0.25 * abs(delta1 + delta2))
     delta1m1 = delta1 - m1
     delta1m1m2 = m1 + m2 - 2 * delta1
@@ -602,8 +624,10 @@ local function setFFBConfig(ffbParams)
   if ffbParams.softlockForce ~= nil then softlockForceCoef = clamp(ffbParams.softlockForce, 0, 1) end
   if ffbParams.smoothing ~= nil then wheelFFBSmoothing = ffbParams.smoothing * 0.7 end
   if ffbParams.gforceCoef ~= nil then M.GforceCoef = ffbParams.gforceCoef end
-  if ffbParams.enableThrottleForceFeedback ~= nil then M.enableThrottleForceFeedback = ffbParams
-    .enableThrottleForceFeedback end
+  if ffbParams.enableThrottleForceFeedback ~= nil then
+    M.enableThrottleForceFeedback = ffbParams
+        .enableThrottleForceFeedback
+  end
   if ffbParams.enableBrakeForceFeedback ~= nil then M.enableBrakeForceFeedback = ffbParams.enableBrakeForceFeedback end
 
   wheelFFBSmoothing2automatic = ffbParams.smoothing2automatic ~= false
@@ -646,18 +670,24 @@ local function onFFBConfigChanged(newFFBConfig)
         local frequency = 0
         if ffbParams.forceCoef ~= nil then M.wheelFFBForceCoef = ffbParams.forceCoef end
         if ffbParams.isVibrationEnabled ~= nil then M.enableVibration = ffbParams.isVibrationEnabled end
-        if ffbParams.enableThrottleForceFeedback ~= nil then M.enableThrottleForceFeedback = ffbParams
-          .enableThrottleForceFeedback end
-        if ffbParams.enableBrakeForceFeedback ~= nil then M.enableBrakeForceFeedback = ffbParams
-          .enableBrakeForceFeedback end
-        if ffbParams.torqueDesired and ffbParams.torqueCurrent then M.wheelFFBForceLimit = FFmax *
-          clamp(ffbParams.torqueDesired / ffbParams.torqueCurrent, 0.1, 1) end
+        if ffbParams.enableThrottleForceFeedback ~= nil then
+          M.enableThrottleForceFeedback = ffbParams
+              .enableThrottleForceFeedback
+        end
+        if ffbParams.enableBrakeForceFeedback ~= nil then
+          M.enableBrakeForceFeedback = ffbParams
+              .enableBrakeForceFeedback
+        end
+        if ffbParams.torqueDesired and ffbParams.torqueCurrent then
+          M.wheelFFBForceLimit = FFmax *
+              clamp(ffbParams.torqueDesired / ffbParams.torqueCurrent, 0.1, 1)
+        end
         M.torqueCurrent = ffbParams.torqueCurrent or 100
         if ffbParams.softlockForce ~= nil then softlockForceCoef = clamp(ffbParams.softlockForce, 0, 1) end
         if type(input.lowspeedCoefFFB) == "boolean" then
           log("I", "",
             string.format(
-            "This vehicle's steering hydro has specified a custom lowspeedCoefFFB setting. Overriding the binding setting lowspeedCoef=%s with the hydro setting lowspeedCoef=%s",
+              "This vehicle's steering hydro has specified a custom lowspeedCoefFFB setting. Overriding the binding setting lowspeedCoef=%s with the hydro setting lowspeedCoef=%s",
               dumps(ffbParams.lowspeedCoef), dumps(input.lowspeedCoefFFB)))
           ffbParams.lowspeedCoef = input.lowspeedCoefFFB
         end
@@ -705,10 +735,10 @@ local function onFFBConfigChanged(newFFBConfig)
           end
         end
         FFBperiod = M.enableFFBflood and 0 or
-        (1 / math.floor(finalFrequency + 0.5))                                       -- allow unlimited update in case flood debugging
+            (1 / math.floor(finalFrequency + 0.5)) -- allow unlimited update in case flood debugging
         log("D", "hydros.init",
           string.format(
-          "FFB update rate heuristics: potentially supported freq: %5.1f, clamped freq: %5.1f, safe freq: %5.1f",
+            "FFB update rate heuristics: potentially supported freq: %5.1f, clamped freq: %5.1f, safe freq: %5.1f",
             detectedFrequency, clampedFrequency, safeFrequency))
         log("D", "hydros.init",
           string.format("FFB settings: requested freq: %5.3f, rate selection mode: %s, final used frequency: %5.3f",
