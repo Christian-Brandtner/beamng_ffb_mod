@@ -107,8 +107,8 @@ local torqueWithAssist = minTorque + ((forceAtRack - minForceOnRack) * (sensitiv
 local noAssistAtWheel = forceAtRack / 125
 local k = 40
 local torqueAtWheel = (noAssistAtWheel +
-    ((torqueWithAssist - noAssistAtWheel) * (0.5 + (0.5 * math.tanh((forceAtRack) / k))))) /
-1.27                                                                                              -- 1.27 should make an 11 inch wheel feel more like a 14 inch wheel in terms of force
+        ((torqueWithAssist - noAssistAtWheel) * (0.5 + (0.5 * math.tanh((forceAtRack) / k))))) /
+    1.27 -- 1.27 should make an 11 inch wheel feel more like a 14 inch wheel in terms of force
 
 -- replace M.forceAtWheelNorm = normalizeTorqueAtWheel(torqueAtWheel) near line 278 with M.forceAtWheelNorm = normalizeTorqueAtWheel(torqueWithAssist) to test with constant assist.
 
@@ -229,8 +229,9 @@ local ffbDuringCurFrame = false
 local ffbDuringPrevFrame = false
 
 local function FFBcalc(wheelDispl, wheelPos)
-    local forceAtWheel = M.wheelFFBForceCoefCurrent *
-        (vehicleFFBForceCoef * wheelDispl * M.wheelPowerSteeringCoef + externalForce)
+    -- local forceAtWheel = M.wheelFFBForceCoefCurrent *
+    --     (vehicleFFBForceCoef * wheelDispl * M.wheelPowerSteeringCoef + externalForce)
+    local forceAtWheel = normalizeTorqueAtWheel(torqueWithAssist) * M.wheelFFBForceCoefCurrent + externalForce
 
     if FFBID >= 0 and playerInfo.anyPlayerSeated then
         ffbDuringCurFrame = true
@@ -277,7 +278,7 @@ local function FFBcalc(wheelDispl, wheelPos)
             end
             nextDriverUpdate = now + FFBperiod
             M.forceAtDriverNorm = forceAtDriver / FFmax
-            M.forceAtWheelNorm = normalizeTorqueAtWheel(torqueAtWheel)
+            M.forceAtWheelNorm = forceAtWheel / FFmax
         end
     end
 
