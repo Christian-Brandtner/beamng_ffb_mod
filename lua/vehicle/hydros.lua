@@ -78,7 +78,6 @@ local wheelCount                            = 0
 
 
 
-local ratedFFB      = 3.5
 -- local torqueAtWheel = 0
 
 -- local function calcTorqueAtWheel(maxTorque, currentTorque) -- convert existing torque percentages to Nm for calculations
@@ -86,6 +85,7 @@ local ratedFFB      = 3.5
 --     return torqueAtWheel
 -- end
 
+local ratedFFB = 3.5
 local function normalizeTorqueAtWheel(desiredRealTorque) -- convert Nm to normalized for sending to wheel
     return desiredRealTorque / ratedFFB
 end
@@ -95,14 +95,23 @@ end
 
 
 
---local forceAtRack = obj:getBeamForce(h.bcid -- force in Newtons
+--local forceAtRack = obj:getBeamForce(h.bcid) -- force in Newtons
+local forceAtRack = 0
 -- 1 + (forceAtRack-125) / 1982
 
 -- T = M + (F - P) * S10e-4 -- T is the Torque at the steering wheel, M is the base torque required for activating assist, F is the force on the rack, P is the minimum force required on the rack for power steering, S is the sensitivity in 100µNm of wheel torque per Newton on the rack.
---local torqueAtWheel = minTorque + (forceAtRack - minForceOnRack) * sensitivity * 1e-4
---local minTorque = 1 -- in Newton-meters, the minimum torque required to feel the assist
---local minForceOnRack = 125 -- in Newtons, the minimum force on the rack required for assist to kick in
---local sensitivity = 1982 -- in 100µNm/N, the sensitivity of the assist. e.g. 1982 means that for every Newton on the rack above the minimum, you get 0.1982 Nm of assist torque at the wheel.
+local minTorque = 0.5     -- in Newton-meters, the minimum torque required to feel the assist
+local minForceOnRack = 20 -- in Newtons, the minimum force on the rack required for assist to kick in
+local sensitivity = 5.0   -- in 100µNm/N, the sensitivity of the assist. e.g. 1982 means that for every Newton on the rack above the minimum, you get 0.1982 Nm of assist torque at the wheel.
+local torqueWithAssist = minTorque + ((forceAtRack - minForceOnRack) * (sensitivity * 1e-4))
+local noAssistAtWheel = forceAtRack / 125
+local k = 40
+local torqueAtWheel = (noAssistAtWheel +
+    ((torqueWithAssist - noAssistAtWheel) * (0.5 + (0.5 * math.tanh((forceAtRack) / k))))) /
+1.27                                                                                              -- 1.27 should make an 11 inch wheel feel more like a 14 inch wheel in terms of force
+
+-- replace M.forceAtWheelNorm = normalizeTorqueAtWheel(torqueAtWheel) near line 278 with M.forceAtWheelNorm = normalizeTorqueAtWheel(torqueWithAssist) to test with constant assist.
+
 
 local function turnOffFFBInterfaces()
     local function turnOffFFBInterface(id)
@@ -268,7 +277,7 @@ local function FFBcalc(wheelDispl, wheelPos)
             end
             nextDriverUpdate = now + FFBperiod
             M.forceAtDriverNorm = forceAtDriver / FFmax
-            M.forceAtWheelNorm = normalizeTorqueAtWheel(forceAtWheel) / ratedFFB
+            M.forceAtWheelNorm = normalizeTorqueAtWheel(torqueAtWheel)
         end
     end
 
@@ -431,7 +440,9 @@ end
 
 local function updateGFX(dt) -- dt in seconds
     local invPhysSteps = physicsDt / dt
-
+    if abs(torqueAtWheel) > 100 then
+        print(torqueAtWheel)
+    end
     if virtualWheelEnabled then
         electrics.values.steering_input = virtualWheelAngleFun()
     end
@@ -457,6 +468,7 @@ local function updateGFX(dt) -- dt in seconds
         local h = M.hydros[i]
         h.prevstate = h.state
         h.cmd = min(max(inputFlex[h.inputSource].value or 0, h.inputInLimit), h.inputOutLimit) * h.inputFactor
+
 
         -- flex input
         if h.forceLimit then
@@ -497,8 +509,8 @@ local function updateGFX(dt) -- dt in seconds
                 hydroPos = hydroPos + toInputSpace(h, h.fgetDisplacement(obj, hbcid) * h.invFFBHydroRefL)
                 simWheelPos = simWheelPos + toInputSpace(h, h.state)
             end
+            forceAtRack = obj:getBeamForce(h.bcid)
         end
-
         local invDt = 1 / (dt + 1e-30)
         dtInternal = 0
         local y0 = y1
