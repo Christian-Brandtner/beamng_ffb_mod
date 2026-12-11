@@ -8,45 +8,57 @@ local M                            = {}
 local FFmax                        = 10
 
 local CFG                          = {
-    rackGain          = 1.8,  -- overall output scale
-    tanhScale         = 0.35, -- compression of high rack forces
-    holdScale         = 0.3,  -- FFB multiplier when hold button is pressed
+    holdScale           = 0.3,  -- FFB multiplier when hold button is pressed
 
-    -- boost curve shaping (all in rawForce units, approx ±1.2 max)
-    -- deadzone maps to ~0.6Nm torsion bar threshold (was 0.04 = ~1Nm)
-    deadzone          = 0.015, -- below this: minimal force, torsion bar not yet twisted
-    assistKick        = 5.0,   -- slope through the assist surge region (was 8.0, softer entry)
-    assistBlend       = 0.15,  -- rawForce where surge hands off to tanh plateau
+    -- VIRTUAL TORSION BAR
+    -- wheel follows the game's force  -> nobody is fighting it -> 100% force (snap back)
+    -- wheel stalls or goes against it -> driver has hold of it -> light force
+    -- Forces are in driver units (0..10). Speeds are in degrees of steering wheel per second.
 
-    -- driver input detection: continuous analog assist
-    assistReturnScale = 0.15, -- target while pushing (15% of full FFB = noticeably light)
-    centerThreshold   = 0.02,
-    inputCoefRate     = 3.0,  -- same rate both directions, gradual
-    inputRestoreRate  = 0.15, -- very slow idle drift back to 1.0 when barely moving
+    -- TUNE THIS FIRST. Lightest force used while you hold the wheel. It must be just enough to
+    -- start YOUR wheel turning with hands off, otherwise the release is never detected.
+    minHeldForce        = 1.5,   -- stays stuck after letting go: raise. too heavy in hand: lower
+    heldWeight          = 1.0,   -- scales the held weight (which also follows getSpeedAssistCoef)
+
+    holdSpeed           = 10,    -- slower than this counts as held (ignores hand tremor)
+    followSpeed         = 30,    -- speed that counts as "free" when the force is near zero
+    followSpeedPerForce = 25,    -- plus this much per unit of force (10 units -> 280 deg/s)
+
+    fallTime            = 0.03,  -- seconds to go light when you grab or push the wheel
+    riseTime            = 0.04,  -- seconds to build force back up after you let go
+
+    -- stops a free wheel being mistaken for a driver when it swings past the balance point:
+    -- the force brakes a free wheel much harder than your hands do in normal steering
+    coastAccel          = 1500,  -- deg/s^2. hands-off wheel weaves: lower. heavy in quick left-right: raise
 
     -- slip energy blending: adds tire lateral load into the force signal
     -- slipEnergy at hard cornering limit is roughly 50k-80k in BeamNG units
     -- slip is added AFTER wheelFFBForceCoefCurrent, so gain is in FFB output units
     -- target: slipE=50000 → ~2.5 FFB units (FFmax=10), so gain = 2.5/50000
-    slipGain          = 0.00005, -- raise to feel corners more, lower if too heavy
-    -- at limit (~75k slipE) this adds ~3.75 FFB units
-    slipSigned        = true,    -- force pushes in direction of steering input
+    slipGain            = 0.00005, -- raise to feel corners more, lower if too heavy
 
     -- low speed displacement deadzone: kills jitter from hydro hunting at slow speeds
-    lowSpeedKph       = 15.0,  -- below this speed the deadzone is fully active
-    lowSpeedDeadzone  = 0.003, -- displ smaller than this gets zeroed at low speed
+    lowSpeedKph         = 15.0,  -- below this speed the deadzone is fully active
+    lowSpeedDeadzone    = 0.003, -- displ smaller than this gets zeroed at low speed
     -- raise if jitter persists, lower if low-speed feel disappears
 }
 
 local ffbHoldActive                = false
-local driverInputCoef              = 1.0    -- 1.0 = free (full weight), low = pushing (lighter)
-local prevSteeringInputFAW         = 0      -- previous steering_input for motion detection
-local gfxDt                        = 1 / 60 -- last dt from updateGFX, shared into FFBcalc
+
+-- virtual torsion bar state
+local release                      = 0     -- 0 = driver has the wheel (light), 1 = wheel is free (full force)
+local releaseTarget                = 0
+local wheelVel                     = 0     -- deg/s, filtered
+local wheelAccel                   = 0     -- deg/s^2, filtered
+local prevWheelDeg                 = nil
+local rackDir                      = 0     -- direction the game wants the wheel to turn (-1, 0, 1)
+local outForceSlow                 = 0     -- recent output force, lagged like the wheel's inertia
+local lastAssistTime               = nil
 
 -- debug printing
 local DBG                          = true
 local dbgTimer                     = 0
-local dbgLastAssistState           = "free"
+local dbgLastAssistState           = "held"
 
 local function getSpeedAssistCoef(speedKph)
     if speedKph < 0.8 then
@@ -64,34 +76,69 @@ local function getSpeedAssistCoef(speedKph)
     end
 end
 
-local function ffb_process(rawForce)
-    local speedKph     = (electrics.values.airspeed or 0) * 3.6
-    local assistCoef   = getSpeedAssistCoef(speedKph)
-    local absF         = abs(rawForce)
-    local signF        = rawForce >= 0 and 1 or -1
+local function resetAssist()
+    release, releaseTarget = 0, 0
+    wheelVel, wheelAccel, prevWheelDeg = 0, 0, nil
+    rackDir = 0
+    outForceSlow, lastAssistTime = 0, nil
+end
 
-    -- raw bleed-through: always present, represents rack force with full assist
-    -- higher value = heavier floor even when assist is active
-    -- also determines the weight during snap-back (free state)
-    local bleedThrough = absF * 0.5
-
-    local shaped
-    if absF < CFG.deadzone then
-        shaped = bleedThrough
-    elseif absF < CFG.assistBlend then
-        local t = (absF - CFG.deadzone) / (CFG.assistBlend - CFG.deadzone)
-        shaped = lerp(bleedThrough, CFG.assistBlend * CFG.assistKick, t)
-    else
-        shaped = math.tanh(absF * CFG.rackGain * assistCoef * CFG.tanhScale)
+-- runs once per graphics frame, which is how often steering_input changes
+-- dt must be wall clock time: the wheel in your hands does not run in slow motion
+local function detectDriver(dt)
+    if dt <= 0 or dt > 0.1 then
+        prevWheelDeg = nil -- pause or stutter: don't turn the gap into a velocity spike
+        return
     end
 
-    -- driverInputCoef applied to full shaped output (not just assist portion)
-    -- this gives full range: coef=0.15 → 15% output, coef=1.0 → 100% output
-    -- bleedThrough still ensures there's always some minimal road feel
-    local minOutput = absF * 0.08 -- absolute floor: tiny bit of feel even at max assist
-    shaped = max(minOutput, shaped * driverInputCoef)
+    local wheelDeg = (electrics.values.steering_input or 0) * v.data.input.steeringWheelLock
+    if not prevWheelDeg then
+        prevWheelDeg, wheelVel, wheelAccel = wheelDeg, 0, 0
+        return
+    end
 
-    return signF * shaped
+    local prevVel = wheelVel
+    wheelVel = wheelVel + ((wheelDeg - prevWheelDeg) / dt - wheelVel) * min(1, dt / 0.025)
+    wheelAccel = wheelAccel + ((wheelVel - prevVel) / dt - wheelAccel) * min(1, dt / 0.03)
+    prevWheelDeg = wheelDeg
+
+    if rackDir == 0 then
+        releaseTarget = 0
+        return
+    end
+
+    -- positive = wheel is doing what the game tells it to
+    local along = rackDir * wheelVel
+    local needed = CFG.followSpeed + CFG.followSpeedPerForce * outForceSlow
+    releaseTarget = clamp((along - CFG.holdSpeed) / (needed - CFG.holdSpeed), 0, 1)
+
+    -- a free wheel can move "the wrong way" for a moment, but only while the force is braking it
+    if release > 0.5 and abs(wheelVel) > CFG.holdSpeed and rackDir * wheelAccel > CFG.coastAccel then
+        releaseTarget = 1
+    end
+end
+
+-- force: signed game force in driver units, NOT yet clipped to the limit
+-- returns the force to actually send
+local function applyAssist(force, dt)
+    local limit = M.curForceLimit
+    local demand = abs(force)
+    if limit <= 0 or demand <= 0 then return 0 end
+
+    release = release + (releaseTarget - release) * min(1, dt / (releaseTarget < release and CFG.fallTime or CFG.riseTime))
+
+    -- free wheel: exactly the force the game wants
+    local full = min(demand, limit)
+    -- held wheel: light, but still builds gently with load so you can feel the road
+    local speedKph = (electrics.values.airspeed or 0) * 3.6
+    local weight = getSpeedAssistCoef(speedKph) * CFG.heldWeight
+    local held = weight * limit * demand / (demand + limit)
+    held = min(full, max(held, CFG.minHeldForce)) -- never heavier than the game force
+
+    local out = held + (full - held) * release
+    outForceSlow = outForceSlow + (out - outForceSlow) * min(1, dt / 0.1)
+
+    return sign(force) * out
 end
 
 M.enableFFB                                 = true                      -- will skip the actual FFB requests to the connected hardware
@@ -286,60 +333,6 @@ local function FFBcalc(wheelDispl, wheelPos)
         wheelDispl = 0
     end
 
-    -- DRIVER INPUT DETECTION — continuous analog
-    -- driverInputCoef smoothly tracks whether driver is pushing or releasing.
-    -- No binary states, no timers — just a target that changes with motion direction
-    -- and a single lerp rate that makes all transitions equally gradual.
-    --
-    -- When wheel moves against FFB (driver pushing outward): target = assistReturnScale (low)
-    -- When wheel moves with FFB (returning to center): target = 1.0 (full weight)
-    -- When near center or not moving: target stays at current value, drifts toward 1.0
-    --
-    -- The same lerp rate in both directions means corrections mid-return feel natural:
-    -- returning at 0.4 → start pushing → smoothly goes back down to 0.2, no snap
-
-    local steeringInput = electrics.values.steering_input or 0
-    local ffbDir        = -sign(M.forceAtWheelNorm) -- FFB pushes toward center, negate to get its direction
-    local steerDelta    = steeringInput - prevSteeringInputFAW
-    local wheelMoving   = sign(steerDelta)
-    local nearCenter    = abs(steeringInput) < CFG.centerThreshold
-    local movedEnough   = abs(steerDelta) > 0.001
-
-    local targetCoef
-    if nearCenter then
-        -- near center: restore assist, don't fight the return
-        targetCoef = 1.0
-    elseif movedEnough and wheelMoving ~= 0 and wheelMoving ~= ffbDir then
-        -- wheel moving against FFB: driver is pushing outward → assist (lighter)
-        targetCoef = CFG.assistReturnScale
-    elseif movedEnough and wheelMoving ~= 0 and wheelMoving == ffbDir then
-        -- wheel moving with FFB: freely returning → full weight
-        targetCoef = 1.0
-    else
-        -- not moving much: hold current direction, drift slowly toward 1.0
-        targetCoef = min(1.0, driverInputCoef + gfxDt * CFG.inputRestoreRate * 0.1)
-    end
-
-
-    if driverInputCoef >= 0.5 then                                                               -- while wheel is near center, adjust how fast assist kicks in
-        driverInputCoef = lerp(driverInputCoef, targetCoef, min(1, gfxDt * CFG.inputCoefRate * 3)) -- when assist is less than 50%, start adding assist fast, then slow down
-    else
-        driverInputCoef = lerp(driverInputCoef, targetCoef, min(1, gfxDt * CFG.inputCoefRate))
-    end
-
-    prevSteeringInputFAW = steeringInput
-
-    -- debug: show when coef crosses meaningful thresholds rather than on binary state
-    local assistState = driverInputCoef < 0.6 and "push" or "free"
-    if DBG and assistState ~= dbgLastAssistState then
-        print(string.format(
-            "[ASSIST] %s → %s | steerIn=%.3f ffbDir=%d wheelMov=%d drvCoef=%.2f",
-            dbgLastAssistState, assistState, steeringInput, ffbDir, wheelMoving,
-            driverInputCoef
-        ))
-        dbgLastAssistState = assistState
-    end
-
     -- sum total slip energy across all wheels as a rack load proxy
     -- this represents the lateral tire force the rack is actually fighting
     local totalSlipEnergy = 0
@@ -354,29 +347,22 @@ local function FFBcalc(wheelDispl, wheelPos)
     -- slipEnergy must NOT go through the 200x coef or it explodes
     -- target: slipE=50000 → ~2.5 FFB units (out of FFmax=10), so gain = 2.5/50000 = 0.00005
     local slipContrib = totalSlipEnergy * CFG.slipGain
-    if CFG.slipSigned then
-        slipContrib = slipContrib * sign(electrics.values.steering_input or 0)
-    end
 
     local rawForce = vehicleFFBForceCoef * wheelDispl * M.wheelPowerSteeringCoef + externalForce
-    local holdMult = ffbHoldActive and CFG.holdScale or 1.0
-    local processed = ffb_process(rawForce)
-    -- slip scaled by driverInputCoef so assist affects cornering feel too
-    -- full weight when free (snap-back), lighter when driver is actively steering
-    local forceAtWheel = M.wheelFFBForceCoefCurrent * processed * holdMult + slipContrib * driverInputCoef
+    rackDir = -sign(rawForce) -- the force pushes the wheel opposite to the sign of the displacement
 
-    -- debug: show full pipeline so we can verify both fixes
+    local holdMult = ffbHoldActive and CFG.holdScale or 1.0
+    local rackForce = M.wheelFFBForceCoefCurrent * rawForce * holdMult
+    -- slip adds weight in the direction of the rack force (so it also helps self-countersteer),
+    -- faded in over the first unit of force so it can't flip abruptly at center
+    local forceAtWheel = rackForce + slipContrib * clamp(rackForce, -1, 1)
+
+    -- debug: once a second, compare what the game asked for with what was sent
     if DBG and dbgTimer <= 0 then
-        local latSlip = 0
-        for i = 0, wheelCount - 1 do
-            local w = wheels.wheels[i]
-            if w then latSlip = latSlip + (w.lastSlip or 0) end
-        end
         local rpm = electrics.values.rpmTacho or electrics.values.rpm or -1
         print(string.format(
-            "[FFB] spd=%.1fkph rpm=%.0f | displ=%.4f raw=%.4f slip=%.4f | proc=%.4f fAW=%.3f | drvCoef=%.2f | slipE=%.0f",
-            speedKph, rpm, wheelDispl, rawForce, slipContrib, processed, forceAtWheel,
-            driverInputCoef, totalSlipEnergy
+            "[FFB] spd=%.1fkph rpm=%.0f | raw=%.4f game=%.2f sent=%.2f | wheelVel=%.0f release=%.2f | slipE=%.0f",
+            speedKph, rpm, rawForce, forceAtWheel, M.forceAtWheelNorm * FFmax, wheelVel, release, totalSlipEnergy
         ))
         dbgTimer = 1.0
     end
@@ -399,8 +385,18 @@ local function FFBcalc(wheelDispl, wheelPos)
         -- drivers will struggle if sending too many updates per wall clock second, so we throttle them here (according to FFBperiod)
         local now = clockhp() -- important, this must be wall clock time, not sim time (steering wheel drivers don't care about sim time)
         if now > nextDriverUpdate then
-            -- limit how much torque is output at the wheel (following the binding configuration of curForceLimit)
-            forceAtWheel = sign(forceAtWheel) * min(abs(forceAtWheel), M.curForceLimit)
+            -- virtual torsion bar. this also limits the torque to curForceLimit (binding configuration)
+            -- it runs after smoothing and works on the unclipped force, otherwise clipping hides the assist
+            local assistDt = lastAssistTime and min(now - lastAssistTime, 0.1) or 0
+            lastAssistTime = now
+            forceAtWheel = applyAssist(forceAtWheel, assistDt)
+
+            local assistState = release > 0.5 and "free" or "held"
+            if DBG and assistState ~= dbgLastAssistState then
+                print(string.format("[ASSIST] %s → %s | wheelVel=%.0f rackDir=%d release=%.2f",
+                    dbgLastAssistState, assistState, wheelVel, rackDir, release))
+                dbgLastAssistState = assistState
+            end
 
             -- figure out the fake number that the drivers want to hear, in order to really output the desired torque at the wheel
             local forceAtDriver = responseCorrected and getDriverForce(forceAtWheel) or forceAtWheel
@@ -590,7 +586,6 @@ local function vibrationUpdate(dt)
 end
 
 local function updateGFX(dt) -- dt in seconds
-    gfxDt = dt               -- share with FFBcalc which runs from update() without dt
     local invPhysSteps = physicsDt / dt
     -- ffbHoldActive = input.state.clutch and input.state.clutch.val > 0.5 or false
 
@@ -688,6 +683,8 @@ local function updateGFX(dt) -- dt in seconds
         delta1m1 = delta1 - m1
         delta1m1m2 = m1 + m2 - 2 * delta1
         prevdt = dt
+
+        detectDriver(obj:getRealdt())
 
         -- timed debug
         if DBG then
@@ -1068,6 +1065,8 @@ local function reset()
 
     FFBsmooth:set(0)
     curForceLimitSmoother:set(0)
+
+    resetAssist()
 
     turnOffFFBInterfaces()
     if FFBID >= 0 then
